@@ -23,6 +23,7 @@ import {
   Plus,
   Receipt,
   Settings,
+  Sparkles,
   Users,
   UsersRound,
   Wallet,
@@ -41,11 +42,11 @@ import type { ActivityEntityType, ProjectStatus } from '../../types';
 import { formatCurrency, formatDate } from '../../utils';
 
 const PROJECT_STATUS_COLORS: Record<ProjectStatus, string> = {
-  Planning: '#0EA5E9',
+  Planning: '#06B6D4',
   'In Progress': '#4F46E5',
   'On Hold': '#F59E0B',
   Completed: '#10B981',
-  Cancelled: '#EF4444',
+  Cancelled: '#F43F5E',
 };
 
 const ACTIVITY_ICONS: Record<ActivityEntityType, typeof Users> = {
@@ -72,7 +73,6 @@ export function DashboardPage() {
 
   const todayIso = new Date().toISOString().slice(0, 10);
 
-  // KPI calculations
   const kpis = useMemo(() => {
     const activeCustomers = customers.filter((c) => c.status === 'active').length;
     const archivedCustomers = customers.length - activeCustomers;
@@ -108,7 +108,6 @@ export function DashboardPage() {
     };
   }, [customers, projects, tasks, invoices, todayIso]);
 
-  // Monthly Revenue & Invoicing Trend
   const revenueChartData = useMemo(() => {
     const monthMap = new Map<
       string,
@@ -116,7 +115,7 @@ export function DashboardPage() {
     >();
 
     for (const inv of invoices) {
-      const monthKey = inv.issueDate.slice(0, 7); // YYYY-MM
+      const monthKey = inv.issueDate.slice(0, 7);
       const dateObj = new Date(inv.issueDate);
       const label = Number.isNaN(dateObj.getTime())
         ? monthKey
@@ -138,7 +137,6 @@ export function DashboardPage() {
     );
   }, [invoices]);
 
-  // Project Status Breakdown
   const projectStatusData = useMemo(() => {
     const statuses: ProjectStatus[] = [
       'Planning',
@@ -156,7 +154,6 @@ export function DashboardPage() {
       .filter((item) => item.value > 0);
   }, [projects]);
 
-  // Upcoming & Overdue Deadlines (open tasks + active projects)
   const deadlines = useMemo(() => {
     const projectMap = new Map(projects.map((p) => [p.id, p]));
     const customerMap = new Map(customers.map((c) => [c.id, c]));
@@ -203,77 +200,95 @@ export function DashboardPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
+        <Skeleton className="h-32 rounded-3xl" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-xl" />
+            <Skeleton key={i} className="h-28 rounded-2xl" />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Skeleton className="h-80 lg:col-span-2 rounded-xl" />
-          <Skeleton className="h-80 rounded-xl" />
+          <Skeleton className="h-80 lg:col-span-2 rounded-3xl" />
+          <Skeleton className="h-80 rounded-3xl" />
         </div>
       </div>
     );
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18 }}
-      className="space-y-6"
-    >
-      {/* Top Header & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-[#0F172A] tracking-tight">
-            Welcome back, {currentUser?.name ?? 'Team'}
-          </h2>
-          <p className="text-xs text-[#475569] mt-0.5 capitalize">
-            Role: {currentUser?.role ?? 'admin'} • Demo Workspace • Metrics
-            calculated live from local prototype records
-          </p>
-        </div>
+    <div className="space-y-6">
+      {/* Hero Welcome Bento Banner */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#312E81] text-white p-6 lg:p-7 shadow-[0_20px_45px_-15px_rgba(49,46,129,0.45)]"
+      >
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute right-1/4 -bottom-20 h-56 w-56 rounded-full bg-cyan-400/20 blur-3xl" />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            onClick={() => navigate('/projects')}
-            leftIcon={<Plus className="h-3.5 w-3.5" />}
-          >
-            New Project
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate('/finance')}
-            leftIcon={<Receipt className="h-3.5 w-3.5" />}
-          >
-            New Invoice
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/reports')}
-            leftIcon={<BarChart3 className="h-3.5 w-3.5" />}
-          >
-            View Reports
-          </Button>
-        </div>
-      </div>
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 border border-white/15 text-indigo-200 backdrop-blur-md mb-2.5">
+              <Sparkles className="h-3 w-3 text-cyan-300" />
+              Live Workspace Pulse
+            </span>
+            <h2 className="font-display text-2xl lg:text-3xl font-bold tracking-tight">
+              Welcome back, {currentUser?.name ?? 'Team'}
+            </h2>
+            <p className="text-xs text-slate-300 mt-1 capitalize">
+              Role: <strong className="text-white">{currentUser?.role ?? 'admin'}</strong>{' '}
+              • Demo Workspace • Metrics calculated live from local prototype records
+            </p>
+          </div>
 
-      {/* Primary KPI Summary Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              size="sm"
+              onClick={() => navigate('/projects')}
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
+            >
+              New Project
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate('/finance')}
+              leftIcon={<Receipt className="h-3.5 w-3.5" />}
+            >
+              New Invoice
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/reports')}
+              leftIcon={<BarChart3 className="h-3.5 w-3.5" />}
+              className="text-slate-200 hover:text-white hover:bg-white/10"
+            >
+              View Reports
+            </Button>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Primary KPI Bento Row */}
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, delay: 0.05 }}
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+      >
         <StatCard
           label="Total Customers"
           value={String(kpis.activeCustomers)}
           subtext={`${kpis.archivedCustomers} archived`}
+          accentGradient="from-cyan-500 to-blue-600"
           icon={<Users className="h-5 w-5" />}
         />
         <StatCard
           label="Active Projects"
           value={String(kpis.activeProjects)}
           subtext={`${projects.length} total projects`}
+          accentGradient="from-indigo-500 to-violet-600"
           icon={<FolderKanban className="h-5 w-5" />}
         />
         <StatCard
@@ -285,6 +300,7 @@ export function DashboardPage() {
               : 'All on schedule'
           }
           trend={kpis.overdueTasks > 0 ? 'down' : 'up'}
+          accentGradient="from-amber-500 to-orange-600"
           icon={<CheckSquare className="h-5 w-5" />}
         />
         <StatCard
@@ -292,6 +308,7 @@ export function DashboardPage() {
           value={String(kpis.completedProjects)}
           subtext={`${kpis.completionRate}% completion rate`}
           trend="up"
+          accentGradient="from-emerald-500 to-teal-600"
           icon={<CheckCircle2 className="h-5 w-5" />}
         />
         <StatCard
@@ -299,12 +316,19 @@ export function DashboardPage() {
           value={formatCurrency(kpis.collectedRevenue, settings.currency)}
           subtext={`${formatCurrency(kpis.outstandingReceivables, settings.currency)} outstanding`}
           trend="up"
+          accentGradient="from-fuchsia-500 to-pink-600"
           icon={<Wallet className="h-5 w-5" />}
         />
-      </div>
+      </motion.div>
 
-      {/* Data Visualizations */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {/* Asymmetric Charts Bento Grid */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.25 }}
+        className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+      >
         <Card
           title="Revenue & Invoicing Trend"
           subtitle="Monthly invoiced total vs. collected amount (PKR)"
@@ -316,6 +340,12 @@ export function DashboardPage() {
                 data={revenueChartData}
                 margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
               >
+                <defs>
+                  <linearGradient id="collectedBarGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4F46E5" />
+                    <stop offset="100%" stopColor="#9333EA" />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -335,8 +365,9 @@ export function DashboardPage() {
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
                     borderColor: '#E2E8F0',
-                    borderRadius: '0.75rem',
+                    borderRadius: '1rem',
                     fontSize: '12px',
+                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.1)',
                   }}
                   formatter={(value) =>
                     formatCurrency(Number(value ?? 0), settings.currency)
@@ -346,13 +377,13 @@ export function DashboardPage() {
                   dataKey="invoiced"
                   name="Invoiced"
                   fill="#CBD5E1"
-                  radius={[4, 4, 0, 0]}
+                  radius={[6, 6, 0, 0]}
                 />
                 <Bar
                   dataKey="collected"
                   name="Collected"
-                  fill="#4F46E5"
-                  radius={[4, 4, 0, 0]}
+                  fill="url(#collectedBarGrad)"
+                  radius={[6, 6, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -372,9 +403,9 @@ export function DashboardPage() {
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={56}
-                  outerRadius={82}
-                  paddingAngle={3}
+                  innerRadius={58}
+                  outerRadius={84}
+                  paddingAngle={4}
                 >
                   {projectStatusData.map((entry) => (
                     <Cell key={entry.name} fill={entry.color} />
@@ -384,17 +415,17 @@ export function DashboardPage() {
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
                     borderColor: '#E2E8F0',
-                    borderRadius: '0.75rem',
+                    borderRadius: '1rem',
                     fontSize: '12px',
                   }}
                 />
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-bold text-[#0F172A]">
+              <span className="font-display text-2xl font-bold text-[#0F172A]">
                 {projects.length}
               </span>
-              <span className="text-[11px] text-[#475569]">Projects</span>
+              <span className="text-[11px] font-medium text-[#475569]">Projects</span>
             </div>
           </div>
 
@@ -406,15 +437,23 @@ export function DashboardPage() {
                   style={{ backgroundColor: item.color }}
                 />
                 <span className="text-[#475569] truncate flex-1">{item.name}</span>
-                <span className="font-semibold text-[#0F172A]">{item.value}</span>
+                <span className="font-mono-num font-semibold text-[#0F172A]">
+                  {item.value}
+                </span>
               </div>
             ))}
           </div>
         </Card>
-      </div>
+      </motion.div>
 
-      {/* Operational Widgets */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Operational Bento Widgets */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.25 }}
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+      >
         <Card
           title="Upcoming & Overdue Deadlines"
           subtitle="Open tasks and active projects sorted by due date"
@@ -427,19 +466,19 @@ export function DashboardPage() {
               description="All tasks and active projects are caught up."
             />
           ) : (
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-slate-200/70">
               {deadlines.map((item) => (
                 <Link
                   key={`${item.type}-${item.id}`}
                   to={item.to}
-                  className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#F8FAFC] transition-colors"
+                  className="flex items-center justify-between gap-3 px-6 py-3.5 hover:bg-white/60 transition-colors"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <Badge variant="neutral" className="text-[10px] px-1.5 py-0">
+                      <Badge variant="neutral" className="text-[10px] px-2 py-0">
                         {item.type}
                       </Badge>
-                      <p className="text-sm font-medium text-[#0F172A] truncate">
+                      <p className="text-sm font-semibold text-[#0F172A] truncate">
                         {item.title}
                       </p>
                     </div>
@@ -453,7 +492,7 @@ export function DashboardPage() {
                     {item.isOverdue ? (
                       <Badge variant="danger">Overdue</Badge>
                     ) : (
-                      <span className="text-xs text-[#475569] whitespace-nowrap">
+                      <span className="font-mono-num text-xs text-[#475569] whitespace-nowrap">
                         {formatDate(item.dueDate, settings.dateFormat)}
                       </span>
                     )}
@@ -476,22 +515,24 @@ export function DashboardPage() {
               description="Actions taken across the workspace will appear here."
             />
           ) : (
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-slate-200/70">
               {recentActivities.map((act) => {
                 const Icon = ACTIVITY_ICONS[act.entityType] ?? Activity;
                 return (
                   <div
                     key={act.id}
-                    className="flex items-start gap-3 px-5 py-3.5"
+                    className="flex items-start gap-3 px-6 py-3.5"
                   >
-                    <div className="h-8 w-8 rounded-lg bg-slate-100 text-[#475569] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="h-8 w-8 rounded-xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0 mt-0.5">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-[#0F172A]">{act.description}</p>
                       <p className="text-xs text-[#475569] mt-0.5">
                         {act.actorName} •{' '}
-                        {formatDate(act.timestamp, settings.dateFormat)}
+                        <span className="font-mono-num">
+                          {formatDate(act.timestamp, settings.dateFormat)}
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -500,7 +541,7 @@ export function DashboardPage() {
             </div>
           )}
         </Card>
-      </div>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }

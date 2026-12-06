@@ -21,15 +21,17 @@ export function Card({
   return (
     <div
       className={cn(
-        'bg-white border border-[#E2E8F0] rounded-xl shadow-2xs',
+        'bg-white/80 backdrop-blur-xl border border-white/70 rounded-3xl shadow-[0_8px_30px_rgb(15,23,42,0.05)]',
         className,
       )}
     >
       {(title || action) && (
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#E2E8F0]">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200/70">
           <div>
             {title && (
-              <h3 className="text-sm font-semibold text-[#0F172A]">{title}</h3>
+              <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                {title}
+              </h3>
             )}
             {subtitle && (
               <p className="text-xs text-[#475569] mt-0.5">{subtitle}</p>
@@ -38,7 +40,7 @@ export function Card({
           {action && <div className="shrink-0">{action}</div>}
         </div>
       )}
-      <div className={cn(!noPadding && 'p-5')}>{children}</div>
+      <div className={cn(!noPadding && 'p-6')}>{children}</div>
     </div>
   );
 }
@@ -49,6 +51,7 @@ export interface StatCardProps {
   subtext?: string;
   icon?: ReactNode;
   trend?: 'up' | 'down' | 'neutral';
+  accentGradient?: string;
   className?: string;
 }
 
@@ -58,6 +61,7 @@ export function StatCard({
   subtext,
   icon,
   trend = 'neutral',
+  accentGradient = 'from-indigo-500 to-violet-600',
   className,
 }: StatCardProps) {
   const trendColor =
@@ -70,21 +74,28 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-2xs flex items-start justify-between gap-4',
+        'bg-white/80 backdrop-blur-xl border border-white/70 rounded-2xl p-5 shadow-[0_8px_30px_rgb(15,23,42,0.05)] hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_rgba(79,70,229,0.15)] transition-all duration-300 flex items-start justify-between gap-3',
         className,
       )}
     >
       <div className="min-w-0">
-        <p className="text-xs font-medium text-[#475569] uppercase tracking-wider">
+        <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">
           {label}
         </p>
-        <p className="text-2xl font-semibold text-[#0F172A] mt-1.5 tracking-tight truncate">
+        <p className="font-display font-mono-num text-2xl font-bold text-[#0F172A] mt-1.5 tracking-tight truncate">
           {value}
         </p>
-        {subtext && <p className={cn('text-xs mt-1', trendColor)}>{subtext}</p>}
+        {subtext && (
+          <p className={cn('text-xs font-medium mt-1', trendColor)}>{subtext}</p>
+        )}
       </div>
       {icon && (
-        <div className="h-10 w-10 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+        <div
+          className={cn(
+            'h-10 w-10 rounded-xl bg-gradient-to-br text-white flex items-center justify-center shrink-0 shadow-md',
+            accentGradient,
+          )}
+        >
           {icon}
         </div>
       )}

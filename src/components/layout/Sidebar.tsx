@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BarChart3,
@@ -49,14 +49,14 @@ function TallyoLogo({ collapsed }: { collapsed: boolean }) {
   return (
     <div className="flex items-center gap-2.5 min-w-0">
       <svg
-        width="28"
-        height="28"
+        width="30"
+        height="30"
         viewBox="0 0 28 28"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0"
+        className="shrink-0 shadow-sm rounded-lg"
       >
-        <rect width="28" height="28" rx="7" fill="#4F46E5" />
+        <rect width="28" height="28" rx="7" fill="url(#tallyoNavGrad)" />
         <path
           d="M8 9.5H20M14 9.5V19.5M9.5 14.5H14"
           stroke="white"
@@ -64,10 +64,16 @@ function TallyoLogo({ collapsed }: { collapsed: boolean }) {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        <defs>
+          <linearGradient id="tallyoNavGrad" x1="0" y1="0" x2="28" y2="28">
+            <stop stopColor="#4F46E5" />
+            <stop offset="1" stopColor="#C026D3" />
+          </linearGradient>
+        </defs>
       </svg>
       {!collapsed && (
         <div className="min-w-0">
-          <p className="text-sm font-bold tracking-tight text-[#0F172A] leading-none">
+          <p className="font-display text-base font-bold tracking-tight text-[#0F172A] leading-none">
             Tallyo
           </p>
           <p className="text-[10px] text-[#475569] truncate mt-0.5">
@@ -93,18 +99,19 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const { currentUser } = useAuth();
+  const { pathname } = useLocation();
 
   const renderNavContent = (isMobile: boolean) => {
     const isCollapsed = isMobile ? false : collapsed;
     return (
-      <div className="flex flex-col h-full bg-white border-r border-[#E2E8F0]">
-        <div className="h-14 px-4 flex items-center justify-between border-b border-[#E2E8F0] shrink-0">
+      <div className="flex flex-col h-full bg-white/75 backdrop-blur-2xl border-r border-white/70 shadow-[4px_0_24px_rgba(15,23,42,0.03)]">
+        <div className="h-14 px-4 flex items-center justify-between border-b border-slate-200/60 shrink-0">
           <TallyoLogo collapsed={isCollapsed} />
           {isMobile ? (
             <button
               type="button"
               onClick={onCloseMobile}
-              className="p-1.5 rounded-md text-[#475569] hover:text-[#0F172A] hover:bg-slate-100 cursor-pointer"
+              className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-white/80 cursor-pointer"
               aria-label="Close navigation"
             >
               <X className="h-4 w-4" />
@@ -113,7 +120,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="p-1.5 rounded-md text-[#475569] hover:text-[#0F172A] hover:bg-slate-100 cursor-pointer"
+              className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-white/80 cursor-pointer"
               aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {isCollapsed ? (
@@ -129,35 +136,51 @@ export function Sidebar({
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
               {!isCollapsed && (
-                <p className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   {group.title}
                 </p>
               )}
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
+                  const isActive =
+                    pathname === item.to || pathname.startsWith(`${item.to}/`);
+
                   return (
                     <NavLink
                       key={item.to}
                       to={item.to}
                       onClick={isMobile ? onCloseMobile : undefined}
                       title={isCollapsed ? item.label : undefined}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors',
-                          isActive
-                            ? 'bg-indigo-50 text-[#4F46E5]'
-                            : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]',
-                          isCollapsed && 'justify-center px-2',
-                        )
-                      }
+                      className={cn(
+                        'relative flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150',
+                        isActive
+                          ? 'text-white'
+                          : 'text-[#475569] hover:text-[#0F172A] hover:translate-x-0.5',
+                        isCollapsed && 'justify-center px-2',
+                      )}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
+                      {isActive && (
+                        <motion.span
+                          layoutId={isMobile ? 'activeNavPillMobile' : 'activeNavPill'}
+                          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 shadow-[0_6px_16px_-4px_rgba(79,70,229,0.45)]"
+                        />
+                      )}
+                      <Icon className="relative z-10 h-4 w-4 shrink-0" />
                       {!isCollapsed && (
                         <>
-                          <span className="flex-1 truncate">{item.label}</span>
+                          <span className="relative z-10 flex-1 truncate">
+                            {item.label}
+                          </span>
                           {item.adminOnly && (
-                            <Badge variant="indigo" className="text-[10px] px-1.5 py-0">
+                            <Badge
+                              variant={isActive ? 'neutral' : 'indigo'}
+                              className={cn(
+                                'relative z-10 text-[10px] px-1.5 py-0',
+                                isActive && 'bg-white/20 text-white ring-white/30',
+                              )}
+                            >
                               Admin
                             </Badge>
                           )}
@@ -172,19 +195,19 @@ export function Sidebar({
         </nav>
 
         {currentUser && (
-          <div className="p-3 border-t border-[#E2E8F0] shrink-0">
+          <div className="p-3 border-t border-slate-200/60 shrink-0">
             <div
               className={cn(
-                'flex items-center gap-2.5 rounded-lg bg-[#F8FAFC] p-2 border border-[#E2E8F0]',
+                'flex items-center gap-2.5 rounded-2xl bg-white/80 p-2.5 border border-white/80 shadow-xs',
                 isCollapsed && 'justify-center p-1.5',
               )}
             >
-              <div className="h-8 w-8 rounded-full bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
                 {currentUser.avatarInitials}
               </div>
               {!isCollapsed && (
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-[#0F172A] truncate">
+                  <p className="text-xs font-bold text-[#0F172A] truncate">
                     {currentUser.name}
                   </p>
                   <p className="text-[11px] text-[#475569] capitalize truncate">
@@ -219,7 +242,7 @@ export function Sidebar({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               onClick={onCloseMobile}
-              className="fixed inset-0 bg-slate-900/40"
+              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             />
             <motion.div
               initial={{ x: '-100%' }}
