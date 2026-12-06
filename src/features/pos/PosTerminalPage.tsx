@@ -364,7 +364,10 @@ export function PosTerminalPage() {
       </div>
 
       {/* Right Pane: POS Register Dock */}
-      <div className="w-full lg:w-[400px] shrink-0 flex flex-col bg-white border border-[#E5E2DC] rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(20,20,19,0.04)]">
+      <div
+        id="pos-ticket-panel"
+        className="w-full lg:w-[400px] shrink-0 flex flex-col bg-white border border-[#E5E2DC] rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(20,20,19,0.04)]"
+      >
         {/* Order Type & Guest */}
         <div className="p-4 border-b border-[#E5E2DC] space-y-3">
           <div className="grid grid-cols-3 gap-1.5 bg-[#F7F5F0] p-1 rounded-xl">
@@ -641,6 +644,29 @@ export function PosTerminalPage() {
         order={completedOrder}
         onClose={() => setCompletedOrder(null)}
       />
+
+      {/* Mobile Floating Active Ticket Bar */}
+      {cart.length > 0 && (
+        <div className="fixed bottom-4 left-4 right-4 z-30 lg:hidden">
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById('pos-ticket-panel')
+                ?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#FF6B4A] to-[#FF8E53] text-white font-semibold text-sm shadow-lg flex items-center justify-between cursor-pointer"
+          >
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="h-4 w-4" />
+              View Active Ticket ({cart.reduce((s, i) => s + i.quantity, 0)} items)
+            </span>
+            <span className="font-mono-num font-bold">
+              {formatCurrency(total, settings.currency)}
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

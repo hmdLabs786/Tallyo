@@ -24,33 +24,33 @@ const ROLE_OPTIONS: {
 }[] = [
   {
     role: 'admin',
-    title: 'Admin (Brand Owner)',
+    title: 'Admin (Owner)',
     userPreview: 'Hamza Tariq • Gulshan-e-Iqbal Hub',
     description:
       'Full access to Brand Overview, POS Register, Menu & Recipes, Stock, Staff, Reports, and Brand Settings.',
     icon: ShieldCheck,
     badge: 'Full Access',
-    accent: 'bg-[#EA580C]',
+    accent: 'bg-gradient-to-br from-[#FF6B4A] to-[#FF8E53]',
   },
   {
     role: 'manager',
-    title: 'Branch Manager',
+    title: 'Manager (Branch & Stock)',
     userPreview: 'Hira Siddiqui • Gulshan-e-Iqbal Hub',
     description:
       'Manage Kitchen Queue, Menu & Recipes, Inventory Restocking, and Sales Reports.',
     icon: ClipboardCheck,
     badge: 'Operations',
-    accent: 'bg-[#16A34A]',
+    accent: 'bg-gradient-to-br from-[#16A34A] to-emerald-600',
   },
   {
     role: 'cashier',
-    title: 'Cashier (POS & KDS)',
+    title: 'Cashier (Front of House POS)',
     userPreview: 'Saad Ahmed • Morning Shift',
     description:
       'Lands directly on the POS Register for fast order taking, Raast/Cash checkout, and thermal receipts.',
     icon: ShoppingBag,
     badge: 'POS Operator',
-    accent: 'bg-[#D97706]',
+    accent: 'bg-gradient-to-br from-[#D97706] to-amber-600',
   },
 ];
 
@@ -70,22 +70,22 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F7F5F0]">
-      {/* Left Charcoal Hospitality Panel */}
-      <div className="relative lg:w-[45%] bg-[#141413] text-white p-8 lg:p-12 flex flex-col justify-between overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#EA580C]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-[#D97706]/15 blur-3xl" />
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAF8F6]">
+      {/* Left Sunlit Coral-Peach Brand Showcase */}
+      <div className="relative lg:w-[45%] bg-gradient-to-br from-[#FFF5F2] via-[#FAF8F6] to-[#FFF0EA] border-b lg:border-b-0 lg:border-r border-[#F1EDE8] p-8 lg:p-12 flex flex-col justify-between overflow-hidden">
+        <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#FF6B4A]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-[#FF8E53]/15 blur-3xl" />
 
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#EA580C] text-white flex items-center justify-center shadow-md">
+            <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#FF6B4A] to-[#FF8E53] text-white flex items-center justify-center shadow-[0_8px_20px_rgba(255,107,74,0.3)]">
               <Flame className="h-5 w-5" />
             </div>
             <div>
-              <p className="font-display text-lg font-bold tracking-tight">
+              <p className="font-display text-lg font-bold tracking-tight text-[#141413]">
                 Tallyo POS
               </p>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-[#5C5852]">
                 HotBites Kitchen • Karachi
               </p>
             </div>
@@ -97,38 +97,38 @@ export function LoginPage() {
             transition={{ duration: 0.3 }}
             className="mt-12 lg:mt-20 max-w-md"
           >
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/15 text-orange-200 mb-5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FF6B4A]/15 text-[#E85334] mb-5">
               QSR Brand &amp; POS Operating System
             </span>
-            <h1 className="font-display text-3xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
+            <h1 className="font-display text-3xl lg:text-5xl font-bold tracking-tight text-[#141413] leading-[1.1]">
               Fast-food POS,{' '}
-              <span className="text-[#EA580C]">recipe stock</span> &amp; kitchen
-              ops in one hub.
+              <span className="bg-gradient-to-r from-[#FF6B4A] to-[#FF8E53] bg-clip-text text-transparent">
+                recipe stock
+              </span>{' '}
+              &amp; kitchen ops in one hub.
             </h1>
-            <p className="mt-5 text-sm text-stone-300 leading-relaxed">
+            <p className="mt-5 text-sm text-[#5C5852] leading-relaxed">
               Built for high-volume Karachi QSRs: instant PKR checkout, automatic
               recipe-to-inventory deduction, 80mm thermal receipts, and live KDS
               tracking.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-2.5">
-              <div className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/10 text-xs font-medium text-stone-200">
-                <span className="font-mono-num font-semibold text-emerald-400">
-                  80mm
-                </span>{' '}
-                Thermal Print
+              <div className="px-3.5 py-2 rounded-full bg-white border border-[#F1EDE8] shadow-2xs text-xs font-semibold text-[#141413]">
+                <span className="font-mono-num text-[#16A34A]">80mm</span> Thermal
+                Print
               </div>
-              <div className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/10 text-xs font-medium text-stone-200">
+              <div className="px-3.5 py-2 rounded-full bg-white border border-[#F1EDE8] shadow-2xs text-xs font-semibold text-[#141413]">
                 Auto Recipe Deduction
               </div>
-              <div className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/10 text-xs font-medium text-stone-200">
+              <div className="px-3.5 py-2 rounded-full bg-white border border-[#F1EDE8] shadow-2xs text-xs font-semibold text-[#141413]">
                 Raast / Cash / COD
               </div>
             </div>
           </motion.div>
         </div>
 
-        <p className="relative z-10 text-xs text-stone-400 mt-10">
+        <p className="relative z-10 text-xs text-[#5C5852] mt-10">
           Portfolio Prototype • Sitely Digital Studio
         </p>
       </div>
@@ -151,8 +151,8 @@ export function LoginPage() {
             </p>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-xl border border-orange-200 bg-orange-50/80 p-3.5 text-xs text-orange-950">
-            <Info className="h-4 w-4 text-[#EA580C] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-2xl border border-[#FF6B4A]/30 bg-[#FFF5F2] p-3.5 text-xs text-[#141413]">
+            <Info className="h-4 w-4 text-[#FF6B4A] shrink-0 mt-0.5" />
             <p>
               <strong>Portfolio Prototype:</strong> Select a simulated role below. No
               real credentials or backend authentication are active.
@@ -169,10 +169,10 @@ export function LoginPage() {
                   type="button"
                   disabled={loadingRole !== null}
                   onClick={() => handleSelectRole(item.role)}
-                  className="w-full text-left p-4 rounded-2xl bg-white border border-[#E5E2DC] shadow-2xs hover:border-[#EA580C] hover:shadow-md transition-all duration-150 flex items-start gap-3.5 cursor-pointer disabled:opacity-60"
+                  className="w-full text-left p-4 rounded-[24px] bg-white border border-[#F1EDE8] shadow-[0_6px_24px_rgba(20,20,20,0.035)] hover:border-[#FF6B4A] hover:-translate-y-0.5 transition-all duration-150 flex items-start gap-3.5 cursor-pointer disabled:opacity-60"
                 >
                   <div
-                    className={`h-11 w-11 rounded-xl ${item.accent} text-white flex items-center justify-center shrink-0 shadow-xs`}
+                    className={`h-11 w-11 rounded-2xl ${item.accent} text-white flex items-center justify-center shrink-0 shadow-xs`}
                   >
                     <Icon className="h-5 w-5" />
                   </div>
@@ -183,7 +183,7 @@ export function LoginPage() {
                       </span>
                       <Badge variant="neutral">{item.badge}</Badge>
                     </div>
-                    <p className="text-xs font-semibold text-[#EA580C] mt-0.5">
+                    <p className="text-xs font-semibold text-[#E85334] mt-0.5">
                       {item.userPreview}
                     </p>
                     <p className="text-xs text-[#5C5852] mt-1 leading-relaxed">
@@ -192,7 +192,7 @@ export function LoginPage() {
                   </div>
                   <ArrowRight className="h-4 w-4 text-stone-400 shrink-0 mt-1" />
                   {isBusy && (
-                    <span className="text-xs text-[#EA580C] font-semibold">
+                    <span className="text-xs text-[#E85334] font-semibold">
                       Entering...
                     </span>
                   )}
