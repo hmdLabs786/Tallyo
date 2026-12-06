@@ -22,3 +22,4 @@ export { DataTable, type Column, type DataTableProps } from './DataTable';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Skeleton, TableSkeleton } from './Skeleton';
 export { ToastContainer } from './ToastContainer';
+export { FoodArtwork, type FoodArtworkProps } from './FoodArtwork';

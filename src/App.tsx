@@ -1,9 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout';
 import { Card } from './components/ui';
-import { AuthProvider, DataProvider, ToastProvider } from './context';
+import { AuthProvider, DataProvider, ToastProvider, useAuth } from './context';
 import { LoginPage, ProtectedRoute, RoleGuard } from './features/auth';
 import { DashboardPage } from './features/dashboard';
+import { OrdersKitchenPage } from './features/orders';
 import { PosTerminalPage } from './features/pos';
 
 function ModulePlaceholder({
@@ -14,10 +15,15 @@ function ModulePlaceholder({
   description: string;
 }) {
   return (
-    <Card title={title} subtitle="Phase 5–7 Module">
+    <Card title={title} subtitle="Phase 6–7 Module">
       <p className="text-sm text-[#5C5852]">{description}</p>
     </Card>
   );
+}
+
+function RoleHomeRedirect() {
+  const { role } = useAuth();
+  return <Navigate to={role === 'cashier' ? '/pos' : '/dashboard'} replace />;
 }
 
 export default function App() {
@@ -35,52 +41,73 @@ export default function App() {
                   </ProtectedRoute>
                 }
               >
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/pos" element={<PosTerminalPage />} />
+                <Route path="/" element={<RoleHomeRedirect />} />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <RoleGuard allowedRoles={['admin', 'manager']}>
+                      <DashboardPage />
+                    </RoleGuard>
+                  }
+                />
+                <Route
+                  path="/pos"
+                  element={
+                    <RoleGuard allowedRoles={['admin', 'manager', 'cashier']}>
+                      <PosTerminalPage />
+                    </RoleGuard>
+                  }
+                />
                 <Route
                   path="/orders"
                   element={
-                    <ModulePlaceholder
-                      title="Orders & Kitchen Queue"
-                      description="Live Kitchen Display System (KDS) and order history will be implemented in Phase 5."
-                    />
+                    <RoleGuard allowedRoles={['admin', 'manager', 'cashier']}>
+                      <OrdersKitchenPage />
+                    </RoleGuard>
                   }
                 />
                 <Route
                   path="/menu"
                   element={
-                    <ModulePlaceholder
-                      title="Menu & Recipes"
-                      description="Menu items, PKR pricing, modifiers, and recipe ingredient mapping will be implemented in Phase 6."
-                    />
+                    <RoleGuard allowedRoles={['admin', 'manager']}>
+                      <ModulePlaceholder
+                        title="Menu & Recipes"
+                        description="Menu items, PKR pricing, modifiers, and recipe ingredient mapping will be implemented in Phase 6."
+                      />
+                    </RoleGuard>
                   }
                 />
                 <Route
                   path="/inventory"
                   element={
-                    <ModulePlaceholder
-                      title="Stock & Suppliers"
-                      description="Raw ingredient stock levels, low-stock alerts, and restocking will be implemented in Phase 6."
-                    />
+                    <RoleGuard allowedRoles={['admin', 'manager']}>
+                      <ModulePlaceholder
+                        title="Stock & Suppliers"
+                        description="Raw ingredient stock levels, low-stock alerts, and restocking will be implemented in Phase 6."
+                      />
+                    </RoleGuard>
                   }
                 />
                 <Route
                   path="/staff"
                   element={
-                    <ModulePlaceholder
-                      title="Staff & Shifts"
-                      description="Branch staff directory, shifts, and POS PINs will be implemented in Phase 7."
-                    />
+                    <RoleGuard allowedRoles={['admin']}>
+                      <ModulePlaceholder
+                        title="Staff & Shifts"
+                        description="Branch staff directory, shifts, and POS PINs will be implemented in Phase 7."
+                      />
+                    </RoleGuard>
                   }
                 />
                 <Route
                   path="/reports"
                   element={
-                    <ModulePlaceholder
-                      title="Sales & Food Cost Reports"
-                      description="Category revenue, payment breakdown, and CSV exports will be implemented in Phase 7."
-                    />
+                    <RoleGuard allowedRoles={['admin', 'manager']}>
+                      <ModulePlaceholder
+                        title="Sales & Food Cost Reports"
+                        description="Category revenue, payment breakdown, and CSV exports will be implemented in Phase 7."
+                      />
+                    </RoleGuard>
                   }
                 />
                 <Route
@@ -95,7 +122,7 @@ export default function App() {
                   }
                 />
               </Route>
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              <Route path="*" element={<RoleHomeRedirect />} />
             </Routes>
           </DataProvider>
         </AuthProvider>

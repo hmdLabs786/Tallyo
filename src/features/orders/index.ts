@@ -1,0 +1,1 @@
+export { OrdersKitchenPage } from './OrdersKitchenPage';

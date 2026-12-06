@@ -1,14 +1,23 @@
 import { useMemo, useState } from 'react';
 import {
+  Banknote,
   Clock,
+  CreditCard,
+  CupSoda,
   Flame,
+  Gift,
+  LayoutGrid,
   Minus,
   Plus,
+  QrCode,
   Search,
   ShoppingBag,
   Trash2,
+  Truck,
+  Utensils,
+  UtensilsCrossed,
 } from 'lucide-react';
-import { Badge, Button, Input, Modal } from '../../components/ui';
+import { Badge, Button, FoodArtwork, Input, Modal } from '../../components/ui';
 import { useData } from '../../context';
 import type {
   MenuCategory,
@@ -22,18 +31,28 @@ import type {
 import { cn, formatCurrency } from '../../utils';
 import { ReceiptModal } from './ReceiptModal';
 
-const CATEGORIES: ('All' | MenuCategory)[] = [
-  'All',
-  'Burgers',
-  'Wraps & Rolls',
-  'Loaded Fries',
-  'Wings & Sides',
-  'Beverages',
-  'Deals',
+const CATEGORY_TILES: {
+  id: 'All' | MenuCategory;
+  label: string;
+  icon: typeof LayoutGrid;
+}[] = [
+  { id: 'All', label: 'All Menu', icon: LayoutGrid },
+  { id: 'Burgers', label: 'Burgers', icon: Flame },
+  { id: 'Wraps & Rolls', label: 'Wraps', icon: Utensils },
+  { id: 'Loaded Fries', label: 'Fries', icon: UtensilsCrossed },
+  { id: 'Wings & Sides', label: 'Wings', icon: Flame },
+  { id: 'Beverages', label: 'Drinks', icon: CupSoda },
+  { id: 'Deals', label: 'Deals', icon: Gift },
 ];
 
 const ORDER_TYPES: OrderType[] = ['Dine-In', 'Takeaway', 'Delivery'];
-const PAYMENT_METHODS: PaymentMethod[] = ['Cash', 'Card', 'Raast / QR', 'COD'];
+
+const PAYMENT_TILES: { id: PaymentMethod; label: string; icon: typeof Banknote }[] = [
+  { id: 'Cash', label: 'Cash', icon: Banknote },
+  { id: 'Card', label: 'Card', icon: CreditCard },
+  { id: 'Raast / QR', label: 'Raast', icon: QrCode },
+  { id: 'COD', label: 'COD', icon: Truck },
+];
 
 export function PosTerminalPage() {
   const { menuItems, inventory, settings, createPosOrder, isLoading } = useData();
@@ -64,6 +83,11 @@ export function PosTerminalPage() {
     [inventory],
   );
 
+  const menuItemMap = useMemo(
+    () => new Map(menuItems.map((m) => [m.id, m])),
+    [menuItems],
+  );
+
   const isItemOutOfStock = (item: MenuItem): boolean => {
     if (!item.isAvailable) return true;
     return item.recipe.some((usage) => {
@@ -71,6 +95,15 @@ export function PosTerminalPage() {
       return !stockItem || stockItem.currentStock < usage.quantityRequired;
     });
   };
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    counts.set('All', menuItems.length);
+    for (const item of menuItems) {
+      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    }
+    return counts;
+  }, [menuItems]);
 
   const filteredMenu = useMemo(() => {
     return menuItems.filter((item) => {
@@ -94,7 +127,6 @@ export function PosTerminalPage() {
     const unitTotal = item.price + modSum;
 
     setCart((prev) => {
-      // Merge identical simple items without notes
       if (modifiers.length === 0 && !notes) {
         const existingIdx = prev.findIndex(
           (c) =>
@@ -202,70 +234,93 @@ export function PosTerminalPage() {
   return (
     <div className="flex flex-col lg:flex-row gap-4 lg:h-[calc(100vh-5.5rem)]">
       {/* Left/Center Pane: Menu Grid */}
-      <div className="flex-1 flex flex-col min-w-0 bg-white border border-[#E5E2DC] rounded-2xl overflow-hidden shadow-2xs">
-        {/* Search & Category Pills */}
+      <div className="flex-1 flex flex-col min-w-0 bg-white border border-[#E5E2DC] rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(20,20,19,0.04)]">
+        {/* Search & Icon-Led Category Tiles */}
         <div className="p-4 border-b border-[#E5E2DC] space-y-3 bg-white">
           <div className="relative">
-            <Search className="h-4 w-4 text-[#5C5852] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-[#5C5852] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search burgers, wraps, deals, or SKU..."
-              className="w-full h-10 pl-9 pr-4 rounded-xl border border-[#E5E2DC] bg-[#F7F5F0] text-sm text-[#141413] placeholder:text-[#5C5852] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+              className="w-full h-10 pl-10 pr-4 rounded-xl border border-[#E5E2DC] bg-[#F7F5F0] text-sm text-[#141413] placeholder:text-[#5C5852] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={cn(
-                  'px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer',
-                  selectedCategory === cat
-                    ? 'bg-[#141413] text-white'
-                    : 'bg-[#F7F5F0] text-[#5C5852] hover:text-[#141413] hover:bg-[#EDEAE4]',
-                )}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {CATEGORY_TILES.map((cat) => {
+              const Icon = cat.icon;
+              const isSelected = selectedCategory === cat.id;
+              const count = categoryCounts.get(cat.id) ?? 0;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={cn(
+                    'flex items-center gap-2 px-3.5 py-2 rounded-2xl border text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0',
+                    isSelected
+                      ? 'bg-[#141413] text-white border-[#141413] shadow-sm'
+                      : 'bg-[#F7F5F0] text-[#5C5852] border-[#E5E2DC] hover:text-[#141413] hover:bg-[#EDEAE4]',
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      'h-3.5 w-3.5',
+                      isSelected ? 'text-[#EA580C]' : 'text-[#5C5852]',
+                    )}
+                  />
+                  <span>{cat.label}</span>
+                  <span
+                    className={cn(
+                      'font-mono-num text-[10px] px-1.5 py-0.5 rounded-full',
+                      isSelected
+                        ? 'bg-white/15 text-white'
+                        : 'bg-white text-[#5C5852]',
+                    )}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Menu Grid */}
-        <div className="flex-1 overflow-y-auto p-4 bg-[#F7F5F0]/50">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        {/* Rich Visual Menu Grid */}
+        <div className="flex-1 overflow-y-auto p-4 bg-[#F7F5F0]/60">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
             {filteredMenu.map((item) => {
               const outOfStock = isItemOutOfStock(item);
               return (
-                <button
+                <div
                   key={item.id}
-                  type="button"
-                  disabled={outOfStock}
                   onClick={() => handleMenuCardClick(item)}
                   className={cn(
-                    'text-left p-4 rounded-xl bg-white border border-[#E5E2DC] transition-all duration-150 flex flex-col justify-between gap-3',
+                    'group p-3.5 rounded-2xl bg-white border border-[#E5E2DC] shadow-[0_4px_20px_rgba(20,20,19,0.04)] transition-all duration-150 flex flex-col justify-between gap-3',
                     outOfStock
-                      ? 'opacity-50 cursor-not-allowed'
-                      : 'hover:border-[#EA580C] hover:shadow-sm cursor-pointer active:scale-[0.99]',
+                      ? 'opacity-55 cursor-not-allowed'
+                      : 'hover:border-[#EA580C] hover:-translate-y-0.5 hover:shadow-md cursor-pointer',
                   )}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="font-mono-num text-[10px] font-semibold text-[#5C5852]">
+                    <div className="relative mb-3">
+                      <FoodArtwork category={item.category} size="lg" />
+                      <span className="absolute top-2 left-2 font-mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/90 text-[#141413] border border-black/5">
                         {item.sku}
                       </span>
                       {outOfStock ? (
-                        <Badge variant="danger">Out of Stock</Badge>
+                        <Badge variant="danger" className="absolute top-2 right-2">
+                          Out of Stock
+                        </Badge>
                       ) : item.isPopular ? (
-                        <Badge variant="warning" className="gap-1">
+                        <Badge variant="warning" className="absolute top-2 right-2 gap-1">
                           <Flame className="h-3 w-3" /> Popular
                         </Badge>
                       ) : null}
                     </div>
+
                     <h3 className="font-display text-sm font-bold text-[#141413] leading-snug">
                       {item.name}
                     </h3>
@@ -274,24 +329,37 @@ export function PosTerminalPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[#E5E2DC]/70">
-                    <span className="font-mono-num text-sm font-bold text-[#EA580C]">
-                      {formatCurrency(item.price, settings.currency)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#5C5852]">
-                      <Clock className="h-3 w-3" />
-                      {item.prepTimeMins}m
+                  <div className="flex items-center justify-between pt-2.5 border-t border-[#E5E2DC]/70">
+                    <div>
+                      <span className="font-mono-num text-sm font-bold text-[#EA580C] block">
+                        {formatCurrency(item.price, settings.currency)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] text-[#5C5852]">
+                        <Clock className="h-2.5 w-2.5" />
+                        {item.prepTimeMins} mins
+                      </span>
+                    </div>
+
+                    <span
+                      className={cn(
+                        'px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors',
+                        outOfStock
+                          ? 'bg-stone-100 text-stone-400'
+                          : 'bg-[#F7F5F0] text-[#141413] group-hover:bg-[#EA580C] group-hover:text-white',
+                      )}
+                    >
+                      {item.availableModifiers.length > 0 ? 'Customize' : '+ Add'}
                     </span>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
         </div>
       </div>
 
-      {/* Right Pane: Live Order Ticket & Checkout */}
-      <div className="w-full lg:w-[390px] shrink-0 flex flex-col bg-white border border-[#E5E2DC] rounded-2xl overflow-hidden shadow-2xs">
+      {/* Right Pane: POS Register Dock */}
+      <div className="w-full lg:w-[400px] shrink-0 flex flex-col bg-white border border-[#E5E2DC] rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(20,20,19,0.04)]">
         {/* Order Type & Guest */}
         <div className="p-4 border-b border-[#E5E2DC] space-y-3">
           <div className="grid grid-cols-3 gap-1.5 bg-[#F7F5F0] p-1 rounded-xl">
@@ -303,7 +371,7 @@ export function PosTerminalPage() {
                 className={cn(
                   'py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
                   orderType === type
-                    ? 'bg-white text-[#141413] shadow-2xs'
+                    ? 'bg-[#141413] text-white shadow-2xs'
                     : 'text-[#5C5852] hover:text-[#141413]',
                 )}
               >
@@ -335,66 +403,72 @@ export function PosTerminalPage() {
           {cart.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-10 text-[#5C5852]">
               <ShoppingBag className="h-8 w-8 mb-2 text-stone-300" />
-              <p className="text-sm font-semibold text-[#141413]">Ticket is empty</p>
+              <p className="font-display text-sm font-bold text-[#141413]">
+                Active Ticket is Empty
+              </p>
               <p className="text-xs mt-0.5">
                 Tap menu items on the left to build an order.
               </p>
             </div>
           ) : (
-            cart.map((item) => (
-              <div
-                key={item.id}
-                className="p-2.5 rounded-xl bg-[#F7F5F0] border border-[#E5E2DC] flex items-start justify-between gap-2"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-[#141413] truncate">
-                    {item.name}
-                  </p>
-                  {item.selectedModifiers.length > 0 && (
-                    <p className="text-[11px] text-[#5C5852] mt-0.5">
-                      + {item.selectedModifiers.map((m) => m.name).join(', ')}
+            cart.map((item) => {
+              const menuCat = menuItemMap.get(item.menuItemId)?.category ?? 'Burgers';
+              return (
+                <div
+                  key={item.id}
+                  className="p-2.5 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC] flex items-center gap-2.5"
+                >
+                  <FoodArtwork category={menuCat} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-[#141413] truncate">
+                      {item.name}
                     </p>
-                  )}
-                  {item.notes && (
-                    <p className="text-[11px] italic text-[#5C5852]">
-                      Note: {item.notes}
-                    </p>
-                  )}
-                  <p className="font-mono-num text-xs font-semibold text-[#EA580C] mt-1">
-                    {formatCurrency(item.lineTotal, settings.currency)}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => updateCartQuantity(item.id, -1)}
-                    className="h-6 w-6 rounded-md bg-white border border-[#E5E2DC] flex items-center justify-center text-[#141413] hover:bg-stone-100 cursor-pointer"
-                  >
-                    {item.quantity === 1 ? (
-                      <Trash2 className="h-3 w-3 text-rose-600" />
-                    ) : (
-                      <Minus className="h-3 w-3" />
+                    {item.selectedModifiers.length > 0 && (
+                      <p className="text-[10px] text-[#5C5852] truncate">
+                        + {item.selectedModifiers.map((m) => m.name).join(', ')}
+                      </p>
                     )}
-                  </button>
-                  <span className="font-mono-num text-xs font-bold w-5 text-center">
-                    {item.quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => updateCartQuantity(item.id, 1)}
-                    className="h-6 w-6 rounded-md bg-white border border-[#E5E2DC] flex items-center justify-center text-[#141413] hover:bg-stone-100 cursor-pointer"
-                  >
-                    <Plus className="h-3 w-3" />
-                  </button>
+                    {item.notes && (
+                      <p className="text-[10px] italic text-[#5C5852] truncate">
+                        Note: {item.notes}
+                      </p>
+                    )}
+                    <p className="font-mono-num text-xs font-bold text-[#EA580C] mt-0.5">
+                      {formatCurrency(item.lineTotal, settings.currency)}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => updateCartQuantity(item.id, -1)}
+                      className="h-6 w-6 rounded-full bg-white border border-[#E5E2DC] flex items-center justify-center text-[#141413] hover:bg-stone-100 cursor-pointer"
+                    >
+                      {item.quantity === 1 ? (
+                        <Trash2 className="h-3 w-3 text-rose-600" />
+                      ) : (
+                        <Minus className="h-3 w-3" />
+                      )}
+                    </button>
+                    <span className="font-mono-num text-xs font-bold w-5 text-center">
+                      {item.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateCartQuantity(item.id, 1)}
+                      className="h-6 w-6 rounded-full bg-white border border-[#E5E2DC] flex items-center justify-center text-[#141413] hover:bg-stone-100 cursor-pointer"
+                    >
+                      <Plus className="h-3 w-3" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
         {/* Totals & Payment */}
-        <div className="p-4 border-t border-[#E5E2DC] bg-[#F7F5F0]/70 space-y-3">
+        <div className="p-4 border-t border-dashed border-[#E5E2DC] bg-[#F7F5F0]/70 space-y-3">
           <div className="space-y-1 text-xs">
             <div className="flex justify-between text-[#5C5852]">
               <span>Subtotal</span>
@@ -415,10 +489,10 @@ export function PosTerminalPage() {
                 min={0}
                 value={discountInput}
                 onChange={(e) => setDiscountInput(e.target.value)}
-                className="w-20 h-6 px-2 text-right font-mono-num text-xs rounded border border-[#E5E2DC] bg-white"
+                className="w-20 h-6 px-2 text-right font-mono-num text-xs rounded-lg border border-[#E5E2DC] bg-white"
               />
             </div>
-            <div className="flex justify-between text-sm font-bold text-[#141413] pt-1.5 border-t border-[#E5E2DC]">
+            <div className="flex justify-between text-sm font-bold text-[#141413] pt-1.5 border-t border-dashed border-[#E5E2DC]">
               <span>Total</span>
               <span className="font-mono-num text-base text-[#EA580C]">
                 {formatCurrency(total, settings.currency)}
@@ -426,22 +500,27 @@ export function PosTerminalPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-1">
-            {PAYMENT_METHODS.map((method) => (
-              <button
-                key={method}
-                type="button"
-                onClick={() => setPaymentMethod(method)}
-                className={cn(
-                  'py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer truncate',
-                  paymentMethod === method
-                    ? 'bg-[#141413] text-white border-[#141413]'
-                    : 'bg-white text-[#5C5852] border-[#E5E2DC] hover:text-[#141413]',
-                )}
-              >
-                {method}
-              </button>
-            ))}
+          <div className="grid grid-cols-4 gap-1.5">
+            {PAYMENT_TILES.map((method) => {
+              const Icon = method.icon;
+              const active = paymentMethod === method.id;
+              return (
+                <button
+                  key={method.id}
+                  type="button"
+                  onClick={() => setPaymentMethod(method.id)}
+                  className={cn(
+                    'py-2 px-1 rounded-xl text-[11px] font-semibold border transition-colors cursor-pointer flex flex-col items-center gap-1',
+                    active
+                      ? 'bg-[#141413] text-white border-[#141413]'
+                      : 'bg-white text-[#5C5852] border-[#E5E2DC] hover:text-[#141413]',
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{method.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {paymentMethod === 'Cash' && (

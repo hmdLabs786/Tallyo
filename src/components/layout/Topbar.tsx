@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Flame, LogOut, Menu, RotateCcw } from 'lucide-react';
-import { useAuth, useData } from '../../context';
+import { useAuth, useData, useToast } from '../../context';
 import type { UserRole } from '../../types';
 import { Button, ConfirmDialog } from '../ui';
 
@@ -20,16 +20,39 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { role, switchRole, logout } = useAuth();
-  const { resetDemoData } = useData();
+  const { resetDemoData, settings } = useData();
+  const { showToast } = useToast();
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const baseRoute = `/${pathname.split('/')[1] ?? 'dashboard'}`;
-  const pageTitle = ROUTE_TITLES[baseRoute] ?? 'HotBites Kitchen';
+  const pageTitle = ROUTE_TITLES[baseRoute] ?? settings.brandName;
 
   const handleRoleChange = async (nextRole: UserRole) => {
     await switchRole(nextRole);
-    if (nextRole === 'cashier') {
+    const cashierAllowed = ['/pos', '/orders'];
+    const managerAllowed = [
+      '/dashboard',
+      '/pos',
+      '/orders',
+      '/menu',
+      '/inventory',
+      '/reports',
+    ];
+
+    if (nextRole === 'cashier' && !cashierAllowed.includes(baseRoute)) {
       navigate('/pos');
+      showToast(
+        'Switched to Cashier view',
+        'info',
+        'Front-of-House permissions active',
+      );
+    } else if (nextRole === 'manager' && !managerAllowed.includes(baseRoute)) {
+      navigate('/dashboard');
+      showToast(
+        'Switched to Manager view',
+        'info',
+        'Branch & Inventory permissions active',
+      );
     }
   };
 

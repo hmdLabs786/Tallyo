@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context';
+import type { UserRole } from '../../types';
 import { cn } from '../../utils';
 import { Badge } from '../ui';
 
@@ -22,6 +23,7 @@ interface NavItem {
   label: string;
   to: string;
   icon: typeof LayoutDashboard;
+  allowedRoles: UserRole[];
   adminOnly?: boolean;
 }
 
@@ -29,19 +31,60 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Front of House',
     items: [
-      { label: 'Brand Overview', to: '/dashboard', icon: LayoutDashboard },
-      { label: 'POS Register', to: '/pos', icon: ShoppingBag },
-      { label: 'Orders & Kitchen', to: '/orders', icon: ClipboardList },
+      {
+        label: 'Brand Overview',
+        to: '/dashboard',
+        icon: LayoutDashboard,
+        allowedRoles: ['admin', 'manager'],
+      },
+      {
+        label: 'POS Register',
+        to: '/pos',
+        icon: ShoppingBag,
+        allowedRoles: ['admin', 'manager', 'cashier'],
+      },
+      {
+        label: 'Orders & Kitchen',
+        to: '/orders',
+        icon: ClipboardList,
+        allowedRoles: ['admin', 'manager', 'cashier'],
+      },
     ],
   },
   {
     title: 'Back of House',
     items: [
-      { label: 'Menu & Recipes', to: '/menu', icon: UtensilsCrossed },
-      { label: 'Stock & Suppliers', to: '/inventory', icon: Package },
-      { label: 'Staff & Shifts', to: '/staff', icon: UsersRound },
-      { label: 'Sales Reports', to: '/reports', icon: BarChart3 },
-      { label: 'Brand Settings', to: '/settings', icon: Settings, adminOnly: true },
+      {
+        label: 'Menu & Recipes',
+        to: '/menu',
+        icon: UtensilsCrossed,
+        allowedRoles: ['admin', 'manager'],
+      },
+      {
+        label: 'Stock & Suppliers',
+        to: '/inventory',
+        icon: Package,
+        allowedRoles: ['admin', 'manager'],
+      },
+      {
+        label: 'Staff & Shifts',
+        to: '/staff',
+        icon: UsersRound,
+        allowedRoles: ['admin'],
+      },
+      {
+        label: 'Sales Reports',
+        to: '/reports',
+        icon: BarChart3,
+        allowedRoles: ['admin', 'manager'],
+      },
+      {
+        label: 'Brand Settings',
+        to: '/settings',
+        icon: Settings,
+        allowedRoles: ['admin'],
+        adminOnly: true,
+      },
     ],
   },
 ];
@@ -79,8 +122,14 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
-  const { currentUser } = useAuth();
+  const { currentUser, role } = useAuth();
   const { pathname } = useLocation();
+  const activeRole: UserRole = role ?? 'cashier';
+
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.allowedRoles.includes(activeRole)),
+  })).filter((group) => group.items.length > 0);
 
   const renderNavContent = (isMobile: boolean) => {
     const isCollapsed = isMobile ? false : collapsed;
@@ -114,7 +163,7 @@ export function Sidebar({
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-          {NAV_GROUPS.map((group) => (
+          {visibleGroups.map((group) => (
             <div key={group.title}>
               {!isCollapsed && (
                 <p className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-500">
