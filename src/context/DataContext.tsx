@@ -16,6 +16,7 @@ import {
   type CreateInventoryItemInput,
   type CreateMenuItemInput,
   type CreatePosOrderInput,
+  type CreateStaffInput,
 } from '../services';
 import type {
   ActivityLog,
@@ -49,10 +50,12 @@ interface DataContextValue {
   createMenuItem: (input: CreateMenuItemInput) => Promise<MenuItem>;
   updateMenuItem: (id: string, updates: Partial<MenuItem>) => Promise<MenuItem>;
   deleteMenuItem: (id: string) => Promise<void>;
+  createStaffMember: (input: CreateStaffInput) => Promise<StaffMember>;
   updateStaffMember: (
     id: string,
     updates: Partial<StaffMember>,
   ) => Promise<StaffMember>;
+  deleteStaffMember: (id: string) => Promise<void>;
   updateSettings: (updates: Partial<BrandSettings>) => Promise<BrandSettings>;
   resetDemoData: () => void;
 }
@@ -163,12 +166,31 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [actorName, refreshData, showToast],
   );
 
+  const createStaffMember = useCallback(
+    async (input: CreateStaffInput) => {
+      const created = await staffService.create(input, actorName);
+      refreshData();
+      showToast('Staff member added', 'success', created.name);
+      return created;
+    },
+    [actorName, refreshData, showToast],
+  );
+
   const updateStaffMember = useCallback(
     async (id: string, updates: Partial<StaffMember>) => {
       const updated = await staffService.update(id, updates, actorName);
       refreshData();
       showToast('Staff member updated', 'success');
       return updated;
+    },
+    [actorName, refreshData, showToast],
+  );
+
+  const deleteStaffMember = useCallback(
+    async (id: string) => {
+      await staffService.remove(id, actorName);
+      refreshData();
+      showToast('Staff member removed', 'info');
     },
     [actorName, refreshData, showToast],
   );
@@ -208,7 +230,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
         createMenuItem,
         updateMenuItem,
         deleteMenuItem,
+        createStaffMember,
         updateStaffMember,
+        deleteStaffMember,
         updateSettings,
         resetDemoData,
       }}
