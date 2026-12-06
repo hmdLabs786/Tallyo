@@ -4,6 +4,8 @@ import { Card } from './components/ui';
 import { AuthProvider, DataProvider, ToastProvider, useAuth } from './context';
 import { LoginPage, ProtectedRoute, RoleGuard } from './features/auth';
 import { DashboardPage } from './features/dashboard';
+import { InventoryPage } from './features/inventory';
+import { MenuManagementPage } from './features/menu';
 import { OrdersKitchenPage } from './features/orders';
 import { PosTerminalPage } from './features/pos';
 
@@ -70,10 +72,7 @@ export default function App() {
                   path="/menu"
                   element={
                     <RoleGuard allowedRoles={['admin', 'manager']}>
-                      <ModulePlaceholder
-                        title="Menu & Recipes"
-                        description="Menu items, PKR pricing, modifiers, and recipe ingredient mapping will be implemented in Phase 6."
-                      />
+                      <MenuManagementPage />
                     </RoleGuard>
                   }
                 />
@@ -81,10 +80,7 @@ export default function App() {
                   path="/inventory"
                   element={
                     <RoleGuard allowedRoles={['admin', 'manager']}>
-                      <ModulePlaceholder
-                        title="Stock & Suppliers"
-                        description="Raw ingredient stock levels, low-stock alerts, and restocking will be implemented in Phase 6."
-                      />
+                      <InventoryPage />
                     </RoleGuard>
                   }
                 />
