@@ -17,7 +17,7 @@ import {
   Utensils,
   UtensilsCrossed,
 } from 'lucide-react';
-import { Badge, Button, FoodArtwork, Input, Modal } from '../../components/ui';
+import { Badge, Button, FoodPhoto, Input, Modal } from '../../components/ui';
 import { useData } from '../../context';
 import type {
   MenuCategory,
@@ -152,6 +152,7 @@ export function PosTerminalPage() {
           id: `ci-${crypto.randomUUID().slice(0, 8)}`,
           menuItemId: item.id,
           name: item.name,
+          imageUrl: item.imageUrl,
           basePrice: item.price,
           quantity: 1,
           selectedModifiers: modifiers,
@@ -306,7 +307,11 @@ export function PosTerminalPage() {
                 >
                   <div>
                     <div className="relative mb-3">
-                      <FoodArtwork category={item.category} size="lg" />
+                      <FoodPhoto
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="h-32 w-full rounded-2xl"
+                      />
                       <span className="absolute top-2 left-2 font-mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/90 text-[#141413] border border-black/5">
                         {item.sku}
                       </span>
@@ -412,13 +417,18 @@ export function PosTerminalPage() {
             </div>
           ) : (
             cart.map((item) => {
-              const menuCat = menuItemMap.get(item.menuItemId)?.category ?? 'Burgers';
+              const photoSrc =
+                item.imageUrl ?? menuItemMap.get(item.menuItemId)?.imageUrl;
               return (
                 <div
                   key={item.id}
                   className="p-2.5 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC] flex items-center gap-2.5"
                 >
-                  <FoodArtwork category={menuCat} size="sm" />
+                  <FoodPhoto
+                    src={photoSrc}
+                    alt={item.name}
+                    className="h-11 w-11 rounded-xl shrink-0"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-[#141413] truncate">
                       {item.name}

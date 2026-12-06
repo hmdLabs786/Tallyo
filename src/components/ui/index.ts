@@ -23,3 +23,4 @@ export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Skeleton, TableSkeleton } from './Skeleton';
 export { ToastContainer } from './ToastContainer';
 export { FoodArtwork, type FoodArtworkProps } from './FoodArtwork';
+export { FoodPhoto, type FoodPhotoProps } from './FoodPhoto';

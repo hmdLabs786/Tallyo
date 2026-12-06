@@ -1,7 +1,7 @@
 import { createSeedDatabase } from '../data/seedData';
 import type { ActivityEntityType, ActivityLog, TallyoQsrDatabase } from '../types';
 
-const DB_STORAGE_KEY = 'tallyo_qsr_db_v1';
+const DB_STORAGE_KEY = 'tallyo_qsr_db_v2';
 const DEFAULT_LATENCY_MS = 50;
 
 export async function withLatency<T>(

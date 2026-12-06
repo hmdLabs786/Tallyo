@@ -25,7 +25,7 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex text-[#0F172A]">
+    <div className="min-h-screen flex bg-[#FAF8F6] text-[#141413]">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={handleToggleCollapse}

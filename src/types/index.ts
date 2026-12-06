@@ -39,6 +39,7 @@ export interface MenuItem {
   prepTimeMins: number;
   isAvailable: boolean;
   isPopular: boolean;
+  imageUrl: string;
   recipe: RecipeIngredientUsage[];
   availableModifiers: MenuModifier[];
 }
@@ -74,6 +75,7 @@ export interface OrderItem {
   id: string;
   menuItemId: string;
   name: string;
+  imageUrl?: string;
   basePrice: number;
   quantity: number;
   selectedModifiers: MenuModifier[];

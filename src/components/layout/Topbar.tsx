@@ -1,31 +1,26 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Flame, LogOut, Menu, RotateCcw } from 'lucide-react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, RotateCcw, ShoppingBag } from 'lucide-react';
 import { useAuth, useData, useToast } from '../../context';
 import type { UserRole } from '../../types';
+import { cn } from '../../utils';
 import { Button, ConfirmDialog } from '../ui';
-
-const ROUTE_TITLES: Record<string, string> = {
-  '/dashboard': 'Brand Overview',
-  '/pos': 'POS Register',
-  '/orders': 'Orders & Kitchen Queue',
-  '/menu': 'Menu & Recipes',
-  '/inventory': 'Stock & Suppliers',
-  '/staff': 'Staff & Shifts',
-  '/reports': 'Sales & Food Cost Reports',
-  '/settings': 'Brand & Receipt Settings',
-};
+import { ALL_NAV_ITEMS } from './Sidebar';
 
 export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { role, switchRole, logout } = useAuth();
-  const { resetDemoData, settings } = useData();
+  const { currentUser, role, switchRole } = useAuth();
+  const { resetDemoData } = useData();
   const { showToast } = useToast();
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
+  const activeRole: UserRole = role ?? 'cashier';
   const baseRoute = `/${pathname.split('/')[1] ?? 'dashboard'}`;
-  const pageTitle = ROUTE_TITLES[baseRoute] ?? settings.brandName;
+
+  const visibleTabs = ALL_NAV_ITEMS.filter((item) =>
+    item.allowedRoles.includes(activeRole),
+  );
 
   const handleRoleChange = async (nextRole: UserRole) => {
     await switchRole(nextRole);
@@ -56,68 +51,85 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
   return (
     <>
-      <header className="sticky top-0 z-30 h-14 bg-white border-b border-[#E5E2DC] px-4 lg:px-6 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-30 h-16 bg-[#FAF8F6]/90 backdrop-blur-md border-b border-[#F1EDE8] px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={onOpenMobile}
-            className="lg:hidden p-1.5 rounded-lg text-[#5C5852] hover:text-[#141413] hover:bg-[#F7F5F0] cursor-pointer"
+            className="p-2 rounded-xl bg-white border border-[#E5E2DC] text-[#141413] cursor-pointer"
             aria-label="Open navigation"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <h1 className="font-display text-base font-bold text-[#141413] truncate">
-            {pageTitle}
-          </h1>
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-orange-50 text-[#EA580C] ring-1 ring-inset ring-orange-200">
-            <Flame className="h-3 w-3" />
-            QSR Demo Mode • Karachi PKR
+          <span className="font-display text-sm font-bold text-[#141413]">
+            Tallyo POS
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-1.5">
-            <span className="hidden sm:inline text-xs font-medium text-[#5C5852]">
-              Role:
-            </span>
-            <select
-              aria-label="Switch simulated role"
-              value={role ?? 'admin'}
-              onChange={(e) => handleRoleChange(e.target.value as UserRole)}
-              className="h-8 rounded-full border border-[#E5E2DC] bg-[#F7F5F0] px-3 text-xs font-semibold text-[#141413] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C] cursor-pointer"
-            >
-              <option value="admin">Admin (Owner)</option>
-              <option value="manager">Manager</option>
-              <option value="cashier">Cashier (POS)</option>
-            </select>
-          </div>
+        {/* Horizontal Role-Filtered Pill Navigation Bar */}
+        <nav className="hidden lg:flex items-center gap-1 bg-white/80 p-1 rounded-full border border-[#F1EDE8] shadow-2xs overflow-x-auto">
+          {visibleTabs.map((tab) => {
+            const isActive =
+              pathname === tab.to || pathname.startsWith(`${tab.to}/`);
+            return (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                className={cn(
+                  'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap',
+                  isActive
+                    ? 'bg-gradient-to-r from-[#FF6B4A] to-[#FF9A7B] text-white shadow-sm'
+                    : 'text-[#5C5852] hover:text-[#141413] hover:bg-[#FAF8F6]',
+                )}
+              >
+                {tab.shortLabel}
+              </NavLink>
+            );
+          })}
+        </nav>
 
+        {/* Right Controls */}
+        <div className="flex items-center gap-2 shrink-0 ml-auto">
           <Button
+            size="sm"
             variant="outline"
-            size="sm"
-            onClick={() => setConfirmResetOpen(true)}
-            leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
-            className="hidden sm:inline-flex rounded-full"
+            onClick={() => navigate('/pos')}
+            leftIcon={<ShoppingBag className="h-3.5 w-3.5 text-[#FF6B4A]" />}
+            className="hidden sm:inline-flex rounded-full bg-white border-[#E5E2DC]"
           >
-            Reset Demo
+            POS
           </Button>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            leftIcon={<LogOut className="h-3.5 w-3.5" />}
-            className="rounded-full"
+          <select
+            aria-label="Switch simulated role"
+            value={activeRole}
+            onChange={(e) => handleRoleChange(e.target.value as UserRole)}
+            className="h-8 rounded-full border border-[#E5E2DC] bg-white px-3 text-xs font-semibold text-[#141413] focus:outline-none focus:ring-2 focus:ring-[#FF6B4A]/20 cursor-pointer"
           >
-            <span className="hidden sm:inline">Logout</span>
-          </Button>
+            <option value="admin">Admin</option>
+            <option value="manager">Manager</option>
+            <option value="cashier">Cashier</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setConfirmResetOpen(true)}
+            title="Reset Demo Data"
+            className="h-8 w-8 rounded-full bg-white border border-[#E5E2DC] text-[#5C5852] hover:text-[#141413] flex items-center justify-center cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+
+          {currentUser && (
+            <div
+              title={`${currentUser.name} • ${currentUser.role}`}
+              className="h-8 w-8 rounded-full bg-gradient-to-br from-[#FF6B4A] to-[#FF8E53] text-white text-xs font-bold flex items-center justify-center shadow-xs"
+            >
+              {currentUser.avatarInitials}
+            </div>
+          )}
         </div>
       </header>
 
