@@ -1,3 +1,8 @@
 export { cn } from './cn';
-export { formatCurrency, formatDate, generateNextInvoiceNumber } from './formatters';
+export {
+  formatCurrency,
+  formatDate,
+  generateNextOrderNumber,
+  generateNextTokenNumber,
+} from './formatters';
 export { exportToCsv } from './csvExporter';

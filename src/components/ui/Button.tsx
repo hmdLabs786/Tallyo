@@ -17,15 +17,15 @@ export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'>
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white hover:brightness-110 border border-indigo-500/20 shadow-[0_8px_20px_-6px_rgba(79,70,229,0.5)]',
+    'bg-[#EA580C] text-white hover:bg-[#C2410C] border border-transparent shadow-xs',
   secondary:
-    'bg-white/80 backdrop-blur-md text-[#0F172A] hover:bg-white border border-white/80 shadow-xs',
+    'bg-[#EDEAE4] text-[#141413] hover:bg-[#E5E2DC] border border-transparent',
   outline:
-    'bg-white/75 backdrop-blur-md text-[#0F172A] hover:bg-white border border-slate-200/80 shadow-xs',
+    'bg-white text-[#141413] hover:bg-[#F7F5F0] border border-[#E5E2DC] shadow-2xs',
   ghost:
-    'bg-transparent text-[#475569] hover:text-[#0F172A] hover:bg-white/70 border border-transparent',
+    'bg-transparent text-[#5C5852] hover:text-[#141413] hover:bg-[#EDEAE4]/70 border border-transparent',
   danger:
-    'bg-gradient-to-r from-rose-600 to-pink-600 text-white hover:brightness-110 border border-transparent shadow-[0_8px_20px_-6px_rgba(225,29,72,0.45)]',
+    'bg-[#DC2626] text-white hover:bg-[#B91C1C] border border-transparent shadow-xs',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

@@ -7,57 +7,53 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  customerService,
-  invoiceService,
-  projectService,
+  inventoryService,
+  menuService,
+  posService,
   settingsService,
+  staffService,
   storageService,
-  taskService,
-  teamService,
-  type CreateCustomerInput,
-  type CreateInvoiceInput,
-  type CreateProjectInput,
-  type CreateTaskInput,
+  type CreateInventoryItemInput,
+  type CreateMenuItemInput,
+  type CreatePosOrderInput,
 } from '../services';
 import type {
   ActivityLog,
-  AppSettings,
-  Customer,
-  Invoice,
-  InvoicePayment,
-  Project,
-  Task,
-  TeamMember,
+  BrandSettings,
+  InventoryItem,
+  MenuItem,
+  OrderStatus,
+  PosOrder,
+  StaffMember,
 } from '../types';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 
 interface DataContextValue {
-  customers: Customer[];
-  projects: Project[];
-  tasks: Task[];
-  invoices: Invoice[];
-  team: TeamMember[];
+  menuItems: MenuItem[];
+  inventory: InventoryItem[];
+  orders: PosOrder[];
+  staff: StaffMember[];
   activities: ActivityLog[];
-  settings: AppSettings;
+  settings: BrandSettings;
   isLoading: boolean;
   refreshData: () => void;
-  createCustomer: (input: CreateCustomerInput) => Promise<Customer>;
-  updateCustomer: (id: string, updates: Partial<Customer>) => Promise<Customer>;
-  archiveCustomer: (id: string) => Promise<Customer>;
-  createProject: (input: CreateProjectInput) => Promise<Project>;
-  updateProject: (id: string, updates: Partial<Project>) => Promise<Project>;
-  deleteProject: (id: string) => Promise<void>;
-  createTask: (input: CreateTaskInput) => Promise<Task>;
-  updateTask: (id: string, updates: Partial<Task>) => Promise<Task>;
-  deleteTask: (id: string) => Promise<void>;
-  createInvoice: (input: CreateInvoiceInput) => Promise<Invoice>;
-  recordPayment: (
-    invoiceId: string,
-    payment: Omit<InvoicePayment, 'id'>,
-  ) => Promise<Invoice>;
-  updateTeamMember: (id: string, updates: Partial<TeamMember>) => Promise<TeamMember>;
-  updateSettings: (updates: Partial<AppSettings>) => Promise<AppSettings>;
+  createPosOrder: (input: CreatePosOrderInput) => Promise<PosOrder>;
+  updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<PosOrder>;
+  restockInventoryItem: (id: string, quantityAdded: number) => Promise<InventoryItem>;
+  createInventoryItem: (input: CreateInventoryItemInput) => Promise<InventoryItem>;
+  updateInventoryItem: (
+    id: string,
+    updates: Partial<InventoryItem>,
+  ) => Promise<InventoryItem>;
+  createMenuItem: (input: CreateMenuItemInput) => Promise<MenuItem>;
+  updateMenuItem: (id: string, updates: Partial<MenuItem>) => Promise<MenuItem>;
+  deleteMenuItem: (id: string) => Promise<void>;
+  updateStaffMember: (
+    id: string,
+    updates: Partial<StaffMember>,
+  ) => Promise<StaffMember>;
+  updateSettings: (updates: Partial<BrandSettings>) => Promise<BrandSettings>;
   resetDemoData: () => void;
 }
 
@@ -79,14 +75,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
     refreshData();
   }, [refreshData]);
 
-  const createCustomer = useCallback(
-    async (input: CreateCustomerInput) => {
+  const createPosOrder = useCallback(
+    async (input: CreatePosOrderInput) => {
       setIsLoading(true);
       try {
-        const created = await customerService.create(input, actorName);
+        const order = await posService.createOrder(input, actorName);
         refreshData();
-        showToast('Customer added', 'success', created.company);
-        return created;
+        showToast(
+          `Order ${order.orderNumber} placed`,
+          'success',
+          `Token ${order.tokenNumber} • Stock deducted`,
+        );
+        return order;
       } finally {
         setIsLoading(false);
       }
@@ -94,118 +94,90 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [actorName, refreshData, showToast],
   );
 
-  const updateCustomer = useCallback(
-    async (id: string, updates: Partial<Customer>) => {
-      const updated = await customerService.update(id, updates, actorName);
+  const updateOrderStatus = useCallback(
+    async (orderId: string, status: OrderStatus) => {
+      const updated = await posService.updateOrderStatus(orderId, status, actorName);
       refreshData();
-      showToast('Customer updated', 'success');
+      showToast(`Order ${updated.orderNumber} → ${status}`, 'info');
       return updated;
     },
     [actorName, refreshData, showToast],
   );
 
-  const archiveCustomer = useCallback(
-    async (id: string) => {
-      const archived = await customerService.archive(id, actorName);
+  const restockInventoryItem = useCallback(
+    async (id: string, quantityAdded: number) => {
+      const updated = await inventoryService.restock(id, quantityAdded, actorName);
       refreshData();
-      showToast('Customer archived', 'info', archived.company);
-      return archived;
+      showToast('Stock updated', 'success', `${updated.name} (+${quantityAdded} ${updated.unit})`);
+      return updated;
     },
     [actorName, refreshData, showToast],
   );
 
-  const createProject = useCallback(
-    async (input: CreateProjectInput) => {
-      const created = await projectService.create(input, actorName);
+  const createInventoryItem = useCallback(
+    async (input: CreateInventoryItemInput) => {
+      const created = await inventoryService.create(input, actorName);
       refreshData();
-      showToast('Project created', 'success', created.title);
+      showToast('Inventory item added', 'success', created.name);
       return created;
     },
     [actorName, refreshData, showToast],
   );
 
-  const updateProject = useCallback(
-    async (id: string, updates: Partial<Project>) => {
-      const updated = await projectService.update(id, updates, actorName);
+  const updateInventoryItem = useCallback(
+    async (id: string, updates: Partial<InventoryItem>) => {
+      const updated = await inventoryService.update(id, updates, actorName);
       refreshData();
-      showToast('Project updated', 'success');
+      showToast('Inventory item updated', 'success');
       return updated;
     },
     [actorName, refreshData, showToast],
   );
 
-  const deleteProject = useCallback(
-    async (id: string) => {
-      await projectService.remove(id, actorName);
+  const createMenuItem = useCallback(
+    async (input: CreateMenuItemInput) => {
+      const created = await menuService.create(input, actorName);
       refreshData();
-      showToast('Project deleted', 'info');
-    },
-    [actorName, refreshData, showToast],
-  );
-
-  const createTask = useCallback(
-    async (input: CreateTaskInput) => {
-      const created = await taskService.create(input, actorName);
-      refreshData();
-      showToast('Task created', 'success', created.title);
+      showToast('Menu item added', 'success', created.name);
       return created;
     },
     [actorName, refreshData, showToast],
   );
 
-  const updateTask = useCallback(
-    async (id: string, updates: Partial<Task>) => {
-      const updated = await taskService.update(id, updates, actorName);
+  const updateMenuItem = useCallback(
+    async (id: string, updates: Partial<MenuItem>) => {
+      const updated = await menuService.update(id, updates, actorName);
       refreshData();
+      showToast('Menu item updated', 'success');
       return updated;
     },
-    [actorName, refreshData],
+    [actorName, refreshData, showToast],
   );
 
-  const deleteTask = useCallback(
+  const deleteMenuItem = useCallback(
     async (id: string) => {
-      await taskService.remove(id, actorName);
+      await menuService.remove(id, actorName);
       refreshData();
-      showToast('Task deleted', 'info');
+      showToast('Menu item removed', 'info');
     },
     [actorName, refreshData, showToast],
   );
 
-  const createInvoice = useCallback(
-    async (input: CreateInvoiceInput) => {
-      const created = await invoiceService.create(input, actorName);
+  const updateStaffMember = useCallback(
+    async (id: string, updates: Partial<StaffMember>) => {
+      const updated = await staffService.update(id, updates, actorName);
       refreshData();
-      showToast('Invoice issued', 'success', created.invoiceNumber);
-      return created;
-    },
-    [actorName, refreshData, showToast],
-  );
-
-  const recordPayment = useCallback(
-    async (invoiceId: string, payment: Omit<InvoicePayment, 'id'>) => {
-      const updated = await invoiceService.recordPayment(invoiceId, payment, actorName);
-      refreshData();
-      showToast('Payment recorded', 'success', updated.invoiceNumber);
-      return updated;
-    },
-    [actorName, refreshData, showToast],
-  );
-
-  const updateTeamMember = useCallback(
-    async (id: string, updates: Partial<TeamMember>) => {
-      const updated = await teamService.update(id, updates, actorName);
-      refreshData();
-      showToast('Team member updated', 'success');
+      showToast('Staff member updated', 'success');
       return updated;
     },
     [actorName, refreshData, showToast],
   );
 
   const updateSettings = useCallback(
-    async (updates: Partial<AppSettings>) => {
+    async (updates: Partial<BrandSettings>) => {
       const updated = await settingsService.update(updates, actorName);
       refreshData();
-      showToast('Settings saved', 'success');
+      showToast('Brand settings saved', 'success');
       return updated;
     },
     [actorName, refreshData, showToast],
@@ -214,33 +186,29 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const resetDemoData = useCallback(() => {
     const fresh = storageService.resetDemoDatabase();
     setDb(fresh);
-    showToast('Demo workspace reset', 'info', 'Restored initial PKR seed data');
+    showToast('Demo workspace reset', 'info', 'Restored HotBites Kitchen PKR seed data');
   }, [showToast]);
 
   return (
     <DataContext.Provider
       value={{
-        customers: db.customers,
-        projects: db.projects,
-        tasks: db.tasks,
-        invoices: db.invoices,
-        team: db.team,
+        menuItems: db.menuItems,
+        inventory: db.inventory,
+        orders: db.orders,
+        staff: db.staff,
         activities: db.activities,
         settings: db.settings,
         isLoading,
         refreshData,
-        createCustomer,
-        updateCustomer,
-        archiveCustomer,
-        createProject,
-        updateProject,
-        deleteProject,
-        createTask,
-        updateTask,
-        deleteTask,
-        createInvoice,
-        recordPayment,
-        updateTeamMember,
+        createPosOrder,
+        updateOrderStatus,
+        restockInventoryItem,
+        createInventoryItem,
+        updateInventoryItem,
+        createMenuItem,
+        updateMenuItem,
+        deleteMenuItem,
+        updateStaffMember,
         updateSettings,
         resetDemoData,
       }}

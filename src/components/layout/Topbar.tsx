@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, RotateCcw, Sparkles } from 'lucide-react';
+import { Flame, LogOut, Menu, RotateCcw } from 'lucide-react';
 import { useAuth, useData } from '../../context';
 import type { UserRole } from '../../types';
 import { Button, ConfirmDialog } from '../ui';
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/dashboard': 'Overview',
-  '/customers': 'Customers',
-  '/projects': 'Projects',
-  '/tasks': 'Tasks',
-  '/finance': 'Finance & Invoicing',
-  '/team': 'Team Directory',
-  '/reports': 'Reports & Analytics',
-  '/settings': 'Workspace Settings',
+  '/dashboard': 'Brand Overview',
+  '/pos': 'POS Register',
+  '/orders': 'Orders & Kitchen Queue',
+  '/menu': 'Menu & Recipes',
+  '/inventory': 'Stock & Suppliers',
+  '/staff': 'Staff & Shifts',
+  '/reports': 'Sales & Food Cost Reports',
+  '/settings': 'Brand & Receipt Settings',
 };
 
 export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
@@ -24,10 +24,13 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const baseRoute = `/${pathname.split('/')[1] ?? 'dashboard'}`;
-  const pageTitle = ROUTE_TITLES[baseRoute] ?? 'Workspace';
+  const pageTitle = ROUTE_TITLES[baseRoute] ?? 'HotBites Kitchen';
 
   const handleRoleChange = async (nextRole: UserRole) => {
     await switchRole(nextRole);
+    if (nextRole === 'cashier') {
+      navigate('/pos');
+    }
   };
 
   const handleLogout = async () => {
@@ -37,39 +40,39 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-14 bg-white/70 backdrop-blur-xl border-b border-white/70 shadow-[0_4px_20px_rgba(15,23,42,0.03)] px-4 lg:px-6 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 h-14 bg-white border-b border-[#E5E2DC] px-4 lg:px-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onOpenMobile}
-            className="lg:hidden p-1.5 rounded-xl text-[#475569] hover:text-[#0F172A] hover:bg-white/80 cursor-pointer"
+            className="lg:hidden p-1.5 rounded-lg text-[#5C5852] hover:text-[#141413] hover:bg-[#F7F5F0] cursor-pointer"
             aria-label="Open navigation"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <h1 className="font-display text-base font-bold text-[#0F172A] truncate">
+          <h1 className="font-display text-base font-bold text-[#141413] truncate">
             {pageTitle}
           </h1>
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-gradient-to-r from-indigo-50 via-violet-50 to-fuchsia-50 text-indigo-700 ring-1 ring-inset ring-indigo-200/80">
-            <Sparkles className="h-3 w-3 text-indigo-600" />
-            Portfolio Demo Mode • Sample PKR Data
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-orange-50 text-[#EA580C] ring-1 ring-inset ring-orange-200">
+            <Flame className="h-3 w-3" />
+            QSR Demo Mode • Karachi PKR
           </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-1.5">
-            <span className="hidden sm:inline text-xs font-medium text-[#475569]">
+            <span className="hidden sm:inline text-xs font-medium text-[#5C5852]">
               Role:
             </span>
             <select
               aria-label="Switch simulated role"
               value={role ?? 'admin'}
               onChange={(e) => handleRoleChange(e.target.value as UserRole)}
-              className="h-8 rounded-full border border-slate-200/80 bg-white/80 px-3 text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer shadow-2xs"
+              className="h-8 rounded-full border border-[#E5E2DC] bg-[#F7F5F0] px-3 text-xs font-semibold text-[#141413] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C] cursor-pointer"
             >
-              <option value="admin">Admin</option>
+              <option value="admin">Admin (Owner)</option>
               <option value="manager">Manager</option>
-              <option value="member">Member</option>
+              <option value="cashier">Cashier (POS)</option>
             </select>
           </div>
 
@@ -102,8 +105,8 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
           resetDemoData();
           setConfirmResetOpen(false);
         }}
-        title="Reset Demo Workspace?"
-        description="This will restore all customers, projects, tasks, invoices, and settings back to the original PKR seed data."
+        title="Reset QSR Demo Data?"
+        description="This will restore all menu items, stock levels, POS orders, and brand settings back to the original HotBites Kitchen seed data."
         confirmLabel="Reset Data"
         variant="primary"
       />

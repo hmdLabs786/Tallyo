@@ -4,6 +4,7 @@ import { Card } from './components/ui';
 import { AuthProvider, DataProvider, ToastProvider } from './context';
 import { LoginPage, ProtectedRoute, RoleGuard } from './features/auth';
 import { DashboardPage } from './features/dashboard';
+import { PosTerminalPage } from './features/pos';
 
 function ModulePlaceholder({
   title,
@@ -13,8 +14,8 @@ function ModulePlaceholder({
   description: string;
 }) {
   return (
-    <Card title={title} subtitle="Phase 3–7 Module">
-      <p className="text-sm text-[#475569]">{description}</p>
+    <Card title={title} subtitle="Phase 5–7 Module">
+      <p className="text-sm text-[#5C5852]">{description}</p>
     </Card>
   );
 }
@@ -36,66 +37,40 @@ export default function App() {
               >
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/pos" element={<PosTerminalPage />} />
                 <Route
-                  path="/customers"
+                  path="/orders"
                   element={
                     <ModulePlaceholder
-                      title="Customers"
-                      description="Customer directory, search/filter, and CRM notes will be implemented here."
+                      title="Orders & Kitchen Queue"
+                      description="Live Kitchen Display System (KDS) and order history will be implemented in Phase 5."
                     />
                   }
                 />
                 <Route
-                  path="/customers/:id"
+                  path="/menu"
                   element={
                     <ModulePlaceholder
-                      title="Customer Detail"
-                      description="Customer profile, linked projects, invoices, and notes will be implemented here."
+                      title="Menu & Recipes"
+                      description="Menu items, PKR pricing, modifiers, and recipe ingredient mapping will be implemented in Phase 6."
                     />
                   }
                 />
                 <Route
-                  path="/projects"
+                  path="/inventory"
                   element={
                     <ModulePlaceholder
-                      title="Projects"
-                      description="Project portfolio, PKR budgets, and delivery progress will be implemented here."
+                      title="Stock & Suppliers"
+                      description="Raw ingredient stock levels, low-stock alerts, and restocking will be implemented in Phase 6."
                     />
                   }
                 />
                 <Route
-                  path="/projects/:id"
+                  path="/staff"
                   element={
                     <ModulePlaceholder
-                      title="Project Detail"
-                      description="Project overview, assigned team, tasks, and linked invoices will be implemented here."
-                    />
-                  }
-                />
-                <Route
-                  path="/tasks"
-                  element={
-                    <ModulePlaceholder
-                      title="Tasks"
-                      description="Kanban & list task management board will be implemented here."
-                    />
-                  }
-                />
-                <Route
-                  path="/finance"
-                  element={
-                    <ModulePlaceholder
-                      title="Finance & Invoicing"
-                      description="PKR invoices, Raast/IBFT payment recording, and ledger will be implemented here."
-                    />
-                  }
-                />
-                <Route
-                  path="/team"
-                  element={
-                    <ModulePlaceholder
-                      title="Team Directory"
-                      description="Team members, roles, and workload overview will be implemented here."
+                      title="Staff & Shifts"
+                      description="Branch staff directory, shifts, and POS PINs will be implemented in Phase 7."
                     />
                   }
                 />
@@ -103,8 +78,8 @@ export default function App() {
                   path="/reports"
                   element={
                     <ModulePlaceholder
-                      title="Reports & Analytics"
-                      description="Revenue, project health, and CSV export reports will be implemented here."
+                      title="Sales & Food Cost Reports"
+                      description="Category revenue, payment breakdown, and CSV exports will be implemented in Phase 7."
                     />
                   }
                 />
@@ -113,8 +88,8 @@ export default function App() {
                   element={
                     <RoleGuard allowedRoles={['admin']}>
                       <ModulePlaceholder
-                        title="Workspace Settings"
-                        description="Organization profile, PKR tax defaults, and preferences will be implemented here."
+                        title="Brand & Receipt Settings"
+                        description="HotBites Kitchen brand profile, NTN/STRN, GST rate, and thermal receipt footer will be implemented in Phase 7."
                       />
                     </RoleGuard>
                   }

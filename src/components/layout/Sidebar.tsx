@@ -2,15 +2,16 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BarChart3,
-  CheckSquare,
   ChevronLeft,
   ChevronRight,
-  FolderKanban,
+  ClipboardList,
+  Flame,
   LayoutDashboard,
-  Receipt,
+  Package,
   Settings,
-  Users,
+  ShoppingBag,
   UsersRound,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context';
@@ -26,58 +27,38 @@ interface NavItem {
 
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
-    title: 'Workspace',
+    title: 'Front of House',
     items: [
-      { label: 'Overview', to: '/dashboard', icon: LayoutDashboard },
-      { label: 'Customers', to: '/customers', icon: Users },
-      { label: 'Projects', to: '/projects', icon: FolderKanban },
-      { label: 'Tasks', to: '/tasks', icon: CheckSquare },
+      { label: 'Brand Overview', to: '/dashboard', icon: LayoutDashboard },
+      { label: 'POS Register', to: '/pos', icon: ShoppingBag },
+      { label: 'Orders & Kitchen', to: '/orders', icon: ClipboardList },
     ],
   },
   {
-    title: 'Operations',
+    title: 'Back of House',
     items: [
-      { label: 'Finance', to: '/finance', icon: Receipt },
-      { label: 'Team', to: '/team', icon: UsersRound },
-      { label: 'Reports', to: '/reports', icon: BarChart3 },
-      { label: 'Settings', to: '/settings', icon: Settings, adminOnly: true },
+      { label: 'Menu & Recipes', to: '/menu', icon: UtensilsCrossed },
+      { label: 'Stock & Suppliers', to: '/inventory', icon: Package },
+      { label: 'Staff & Shifts', to: '/staff', icon: UsersRound },
+      { label: 'Sales Reports', to: '/reports', icon: BarChart3 },
+      { label: 'Brand Settings', to: '/settings', icon: Settings, adminOnly: true },
     ],
   },
 ];
 
-function TallyoLogo({ collapsed }: { collapsed: boolean }) {
+function TallyoQsrLogo({ collapsed }: { collapsed: boolean }) {
   return (
     <div className="flex items-center gap-2.5 min-w-0">
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 28 28"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 shadow-sm rounded-lg"
-      >
-        <rect width="28" height="28" rx="7" fill="url(#tallyoNavGrad)" />
-        <path
-          d="M8 9.5H20M14 9.5V19.5M9.5 14.5H14"
-          stroke="white"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <defs>
-          <linearGradient id="tallyoNavGrad" x1="0" y1="0" x2="28" y2="28">
-            <stop stopColor="#4F46E5" />
-            <stop offset="1" stopColor="#C026D3" />
-          </linearGradient>
-        </defs>
-      </svg>
+      <div className="h-8 w-8 rounded-lg bg-[#EA580C] text-white flex items-center justify-center shrink-0 shadow-sm">
+        <Flame className="h-4 w-4" />
+      </div>
       {!collapsed && (
         <div className="min-w-0">
-          <p className="font-display text-base font-bold tracking-tight text-[#0F172A] leading-none">
-            Tallyo
+          <p className="font-display text-base font-bold tracking-tight text-white leading-none">
+            Tallyo POS
           </p>
-          <p className="text-[10px] text-[#475569] truncate mt-0.5">
-            by Sitely Digital Studio
+          <p className="text-[10px] text-stone-400 truncate mt-0.5">
+            HotBites Kitchen
           </p>
         </div>
       )}
@@ -104,14 +85,14 @@ export function Sidebar({
   const renderNavContent = (isMobile: boolean) => {
     const isCollapsed = isMobile ? false : collapsed;
     return (
-      <div className="flex flex-col h-full bg-white/75 backdrop-blur-2xl border-r border-white/70 shadow-[4px_0_24px_rgba(15,23,42,0.03)]">
-        <div className="h-14 px-4 flex items-center justify-between border-b border-slate-200/60 shrink-0">
-          <TallyoLogo collapsed={isCollapsed} />
+      <div className="flex flex-col h-full bg-[#141413] text-stone-200 border-r border-stone-800">
+        <div className="h-14 px-4 flex items-center justify-between border-b border-stone-800 shrink-0">
+          <TallyoQsrLogo collapsed={isCollapsed} />
           {isMobile ? (
             <button
               type="button"
               onClick={onCloseMobile}
-              className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-white/80 cursor-pointer"
+              className="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 cursor-pointer"
               aria-label="Close navigation"
             >
               <X className="h-4 w-4" />
@@ -120,7 +101,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-white/80 cursor-pointer"
+              className="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 cursor-pointer"
               aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {isCollapsed ? (
@@ -136,7 +117,7 @@ export function Sidebar({
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
               {!isCollapsed && (
-                <p className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-500">
                   {group.title}
                 </p>
               )}
@@ -153,10 +134,10 @@ export function Sidebar({
                       onClick={isMobile ? onCloseMobile : undefined}
                       title={isCollapsed ? item.label : undefined}
                       className={cn(
-                        'relative flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150',
+                        'relative flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors duration-150',
                         isActive
                           ? 'text-white'
-                          : 'text-[#475569] hover:text-[#0F172A] hover:translate-x-0.5',
+                          : 'text-stone-400 hover:text-white hover:bg-stone-800/60',
                         isCollapsed && 'justify-center px-2',
                       )}
                     >
@@ -164,7 +145,7 @@ export function Sidebar({
                         <motion.span
                           layoutId={isMobile ? 'activeNavPillMobile' : 'activeNavPill'}
                           transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 shadow-[0_6px_16px_-4px_rgba(79,70,229,0.45)]"
+                          className="absolute inset-0 rounded-xl bg-[#EA580C] shadow-sm"
                         />
                       )}
                       <Icon className="relative z-10 h-4 w-4 shrink-0" />
@@ -175,10 +156,12 @@ export function Sidebar({
                           </span>
                           {item.adminOnly && (
                             <Badge
-                              variant={isActive ? 'neutral' : 'indigo'}
+                              variant="neutral"
                               className={cn(
                                 'relative z-10 text-[10px] px-1.5 py-0',
-                                isActive && 'bg-white/20 text-white ring-white/30',
+                                isActive
+                                  ? 'bg-white/20 text-white ring-white/30'
+                                  : 'bg-stone-800 text-stone-300 ring-stone-700',
                               )}
                             >
                               Admin
@@ -195,23 +178,23 @@ export function Sidebar({
         </nav>
 
         {currentUser && (
-          <div className="p-3 border-t border-slate-200/60 shrink-0">
+          <div className="p-3 border-t border-stone-800 shrink-0">
             <div
               className={cn(
-                'flex items-center gap-2.5 rounded-2xl bg-white/80 p-2.5 border border-white/80 shadow-xs',
+                'flex items-center gap-2.5 rounded-xl bg-stone-900 p-2.5 border border-stone-800',
                 isCollapsed && 'justify-center p-1.5',
               )}
             >
-              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+              <div className="h-8 w-8 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shrink-0">
                 {currentUser.avatarInitials}
               </div>
               {!isCollapsed && (
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-[#0F172A] truncate">
+                  <p className="text-xs font-bold text-white truncate">
                     {currentUser.name}
                   </p>
-                  <p className="text-[11px] text-[#475569] capitalize truncate">
-                    {currentUser.role} • {currentUser.department}
+                  <p className="text-[11px] text-stone-400 capitalize truncate">
+                    {currentUser.role} • {currentUser.branch}
                   </p>
                 </div>
               )}
@@ -242,7 +225,7 @@ export function Sidebar({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               onClick={onCloseMobile}
-              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             />
             <motion.div
               initial={{ x: '-100%' }}

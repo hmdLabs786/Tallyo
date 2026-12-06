@@ -1,8 +1,7 @@
 export { storageService, withLatency } from './storageService';
 export { authService } from './authService';
-export { customerService, type CreateCustomerInput } from './customerService';
-export { projectService, type CreateProjectInput } from './projectService';
-export { taskService, type CreateTaskInput } from './taskService';
-export { invoiceService, type CreateInvoiceInput } from './invoiceService';
-export { teamService } from './teamService';
+export { posService, type CreatePosOrderInput } from './posService';
+export { menuService, type CreateMenuItemInput } from './menuService';
+export { inventoryService, type CreateInventoryItemInput } from './inventoryService';
+export { staffService } from './staffService';
 export { settingsService } from './settingsService';

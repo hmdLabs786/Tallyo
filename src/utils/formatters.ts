@@ -1,4 +1,4 @@
-import type { AppSettings, Invoice } from '../types';
+import type { BrandSettings, PosOrder } from '../types';
 
 export function formatCurrency(amount: number, currency = 'PKR'): string {
   const isWhole = Number.isInteger(amount);
@@ -12,7 +12,7 @@ export function formatCurrency(amount: number, currency = 'PKR'): string {
 
 export function formatDate(
   isoDate: string,
-  format: AppSettings['dateFormat'] = 'DD/MM/YYYY',
+  format: BrandSettings['dateFormat'] = 'DD/MM/YYYY',
 ): string {
   if (!isoDate) return '—';
   const date = new Date(isoDate);
@@ -33,20 +33,28 @@ export function formatDate(
   }
 }
 
-export function generateNextInvoiceNumber(existingInvoices: Invoice[]): string {
-  const year = new Date().getFullYear();
-  const prefix = `INV-${year}-`;
-
-  let maxSeq = 0;
-  for (const inv of existingInvoices) {
-    if (inv.invoiceNumber.startsWith(prefix)) {
-      const suffix = inv.invoiceNumber.slice(prefix.length);
-      const parsed = Number.parseInt(suffix, 10);
+export function generateNextOrderNumber(existingOrders: PosOrder[]): string {
+  let maxSeq = 1000;
+  for (const ord of existingOrders) {
+    if (ord.orderNumber.startsWith('ORD-')) {
+      const parsed = Number.parseInt(ord.orderNumber.slice(4), 10);
       if (!Number.isNaN(parsed) && parsed > maxSeq) {
         maxSeq = parsed;
       }
     }
   }
+  return `ORD-${maxSeq + 1}`;
+}
 
-  return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+export function generateNextTokenNumber(existingOrders: PosOrder[]): string {
+  let maxToken = 40;
+  for (const ord of existingOrders) {
+    if (ord.tokenNumber.startsWith('T-')) {
+      const parsed = Number.parseInt(ord.tokenNumber.slice(2), 10);
+      if (!Number.isNaN(parsed) && parsed > maxToken) {
+        maxToken = parsed;
+      }
+    }
+  }
+  return `T-${maxToken + 1}`;
 }

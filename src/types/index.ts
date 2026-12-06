@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'manager' | 'member';
+export type UserRole = 'admin' | 'manager' | 'cashier';
 
 export interface DemoUser {
   id: string;
@@ -6,135 +6,122 @@ export interface DemoUser {
   email: string;
   role: UserRole;
   avatarInitials: string;
-  department: 'Engineering' | 'Design' | 'Operations' | 'Marketing';
+  branch: string;
   title: string;
 }
 
-export interface CustomerNote {
-  id: string;
-  content: string;
-  authorName: string;
-  createdAt: string;
-}
+export type MenuCategory =
+  | 'Burgers'
+  | 'Wraps & Rolls'
+  | 'Loaded Fries'
+  | 'Wings & Sides'
+  | 'Beverages'
+  | 'Deals';
 
-export interface Customer {
+export interface MenuModifier {
   id: string;
   name: string;
-  email: string;
-  phone: string;
-  company: string;
-  industry: string;
-  city: string;
-  status: 'active' | 'archived';
-  notes: CustomerNote[];
-  createdAt: string;
-  updatedAt: string;
+  price: number; // PKR
 }
 
-export type ProjectStatus =
-  | 'Planning'
-  | 'In Progress'
-  | 'On Hold'
-  | 'Completed'
-  | 'Cancelled';
-
-export type ProjectPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
-
-export interface Project {
-  id: string;
-  customerId: string;
-  title: string;
-  description: string;
-  status: ProjectStatus;
-  priority: ProjectPriority;
-  budget: number; // PKR
-  progress: number; // 0-100
-  startDate: string;
-  dueDate: string;
-  assignedMemberIds: string[];
-  createdAt: string;
-  updatedAt: string;
+export interface RecipeIngredientUsage {
+  inventoryItemId: string;
+  quantityRequired: number;
 }
 
-export type TaskStatus = 'Todo' | 'In Progress' | 'Review' | 'Done';
-export type TaskPriority = 'Low' | 'Medium' | 'High';
-
-export interface Task {
+export interface MenuItem {
   id: string;
-  projectId: string;
-  assigneeId: string;
-  title: string;
+  sku: string;
+  name: string;
+  category: MenuCategory;
   description: string;
-  status: TaskStatus;
-  priority: TaskPriority;
-  dueDate: string;
-  createdAt: string;
-  updatedAt: string;
+  price: number; // PKR
+  prepTimeMins: number;
+  isAvailable: boolean;
+  isPopular: boolean;
+  recipe: RecipeIngredientUsage[];
+  availableModifiers: MenuModifier[];
 }
 
-export interface InvoiceLineItem {
+export type InventoryCategory =
+  | 'Proteins'
+  | 'Buns & Breads'
+  | 'Produce'
+  | 'Dairy & Sauces'
+  | 'Packaging'
+  | 'Beverages';
+
+export type InventoryUnit = 'kg' | 'pcs' | 'liters' | 'packs';
+
+export interface InventoryItem {
   id: string;
-  description: string;
+  sku: string;
+  name: string;
+  category: InventoryCategory;
+  unit: InventoryUnit;
+  currentStock: number;
+  minThreshold: number;
+  costPerUnit: number; // PKR
+  supplierName: string;
+  lastRestocked: string;
+}
+
+export type OrderType = 'Dine-In' | 'Takeaway' | 'Delivery';
+export type OrderStatus = 'Preparing' | 'Ready' | 'Completed' | 'Cancelled';
+export type PaymentMethod = 'Cash' | 'Card' | 'Raast / QR' | 'COD';
+
+export interface OrderItem {
+  id: string;
+  menuItemId: string;
+  name: string;
+  basePrice: number;
   quantity: number;
-  unitPrice: number;
+  selectedModifiers: MenuModifier[];
+  notes?: string;
+  lineTotal: number;
 }
 
-export type PaymentMethod =
-  | 'Bank Transfer'
-  | 'Raast / IBFT'
-  | 'Cheque'
-  | 'Cash';
-
-export interface InvoicePayment {
+export interface PosOrder {
   id: string;
-  date: string;
-  amount: number;
-  method: PaymentMethod;
-  reference: string;
-}
-
-export type InvoiceStatus = 'Paid' | 'Unpaid' | 'Overdue' | 'Partially Paid';
-
-export interface Invoice {
-  id: string;
-  invoiceNumber: string;
-  customerId: string;
-  projectId: string;
-  issueDate: string;
-  dueDate: string;
-  lineItems: InvoiceLineItem[];
+  orderNumber: string; // e.g., ORD-1001
+  tokenNumber: string; // e.g., T-42
+  orderType: OrderType;
+  tableOrRider: string;
+  customerName: string;
+  customerPhone: string;
+  items: OrderItem[];
   subtotal: number;
   taxRate: number;
   taxAmount: number;
   discount: number;
   total: number;
-  amountPaid: number;
-  status: InvoiceStatus;
-  payments: InvoicePayment[];
-  notes: string;
+  paymentMethod: PaymentMethod;
+  amountTendered: number;
+  changeDue: number;
+  status: OrderStatus;
+  cashierName: string;
   createdAt: string;
 }
 
-export type Department = 'Engineering' | 'Design' | 'Operations' | 'Marketing';
+export type StaffShift = 'Morning' | 'Evening' | 'Night';
 
-export interface TeamMember {
+export interface StaffMember {
   id: string;
   name: string;
   email: string;
   role: UserRole;
-  jobTitle: string;
-  department: Department;
-  avatarInitials: string;
-  status: 'Active' | 'On Leave';
-  joinedAt: string;
+  shift: StaffShift;
+  branch: string;
+  pinCode: string;
+  status: 'On Shift' | 'Off Duty';
+  ordersHandled: number;
 }
 
 export type ActivityEntityType =
-  | 'customer'
-  | 'project'
-  | 'task'
-  | 'invoice'
-  | 'team'
+  | 'order'
+  | 'menu'
+  | 'inventory'
+  | 'staff'
   | 'settings';
 
 export interface ActivityLog {
@@ -147,35 +134,24 @@ export interface ActivityLog {
   timestamp: string;
 }
 
-export interface AppSettings {
-  businessName: string;
-  tagline: string;
+export interface BrandSettings {
+  brandName: string;
+  branchName: string;
   businessEmail: string;
   businessPhone: string;
   businessAddress: string;
   taxId: string;
-  currency: string;
-  dateFormat: 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
+  receiptFooter: string;
+  currency: 'PKR';
   defaultTaxRate: number;
-  notifications: {
-    overdueInvoices: boolean;
-    taskDeadlines: boolean;
-    projectUpdates: boolean;
-  };
-  userProfile: {
-    name: string;
-    email: string;
-    title: string;
-  };
-  compactTables: boolean;
+  dateFormat: 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
 }
 
-export interface TallyoDatabase {
-  customers: Customer[];
-  projects: Project[];
-  tasks: Task[];
-  invoices: Invoice[];
-  team: TeamMember[];
+export interface TallyoQsrDatabase {
+  menuItems: MenuItem[];
+  inventory: InventoryItem[];
+  orders: PosOrder[];
+  staff: StaffMember[];
   activities: ActivityLog[];
-  settings: AppSettings;
+  settings: BrandSettings;
 }

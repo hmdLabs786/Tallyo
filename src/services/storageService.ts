@@ -1,8 +1,8 @@
 import { createSeedDatabase } from '../data/seedData';
-import type { ActivityEntityType, ActivityLog, TallyoDatabase } from '../types';
+import type { ActivityEntityType, ActivityLog, TallyoQsrDatabase } from '../types';
 
-const DB_STORAGE_KEY = 'tallyo_db_v1';
-const DEFAULT_LATENCY_MS = 60;
+const DB_STORAGE_KEY = 'tallyo_qsr_db_v1';
+const DEFAULT_LATENCY_MS = 50;
 
 export async function withLatency<T>(
   operation: () => T,
@@ -15,7 +15,7 @@ export async function withLatency<T>(
 }
 
 export const storageService = {
-  loadDatabase(): TallyoDatabase {
+  loadDatabase(): TallyoQsrDatabase {
     try {
       const raw = localStorage.getItem(DB_STORAGE_KEY);
       if (!raw) {
@@ -23,7 +23,7 @@ export const storageService = {
         this.saveDatabase(seed);
         return seed;
       }
-      return JSON.parse(raw) as TallyoDatabase;
+      return JSON.parse(raw) as TallyoQsrDatabase;
     } catch {
       const seed = createSeedDatabase();
       this.saveDatabase(seed);
@@ -31,18 +31,18 @@ export const storageService = {
     }
   },
 
-  saveDatabase(db: TallyoDatabase): void {
+  saveDatabase(db: TallyoQsrDatabase): void {
     localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
   },
 
-  resetDemoDatabase(): TallyoDatabase {
+  resetDemoDatabase(): TallyoQsrDatabase {
     const seed = createSeedDatabase();
     this.saveDatabase(seed);
     return seed;
   },
 
   appendActivity(
-    db: TallyoDatabase,
+    db: TallyoQsrDatabase,
     entry: {
       entityType: ActivityEntityType;
       entityId: string;

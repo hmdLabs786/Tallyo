@@ -21,20 +21,20 @@ export function Card({
   return (
     <div
       className={cn(
-        'bg-white/80 backdrop-blur-xl border border-white/70 rounded-3xl shadow-[0_8px_30px_rgb(15,23,42,0.05)]',
+        'bg-white border border-[#E5E2DC] rounded-2xl shadow-2xs',
         className,
       )}
     >
       {(title || action) && (
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200/70">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#E5E2DC]">
           <div>
             {title && (
-              <h3 className="font-display text-sm font-bold text-[#0F172A]">
+              <h3 className="font-display text-sm font-bold text-[#141413]">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="text-xs text-[#475569] mt-0.5">{subtitle}</p>
+              <p className="text-xs text-[#5C5852] mt-0.5">{subtitle}</p>
             )}
           </div>
           {action && <div className="shrink-0">{action}</div>}
