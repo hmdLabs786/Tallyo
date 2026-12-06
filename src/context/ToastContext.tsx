@@ -1,15 +1,24 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from 'react';
+
+export type ToastType = 'success' | 'error' | 'info';
 
 export interface ToastMessage {
   id: string;
   title: string;
-  type: 'info' | 'success' | 'warning' | 'error';
+  description?: string;
+  type: ToastType;
 }
 
 interface ToastContextValue {
   toasts: ToastMessage[];
-  addToast: (toast: Omit<ToastMessage, 'id'>) => void;
-  removeToast: (id: string) => void;
+  showToast: (title: string, type?: ToastType, description?: string) => void;
+  dismissToast: (id: string) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
@@ -17,17 +26,23 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const addToast = (toast: Omit<ToastMessage, 'id'>) => {
-    const id = crypto.randomUUID();
-    setToasts((prev) => [...prev, { ...toast, id }]);
-  };
-
-  const removeToast = (id: string) => {
+  const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
+  }, []);
+
+  const showToast = useCallback(
+    (title: string, type: ToastType = 'info', description?: string) => {
+      const id = crypto.randomUUID();
+      setToasts((prev) => [...prev, { id, title, type, description }]);
+      setTimeout(() => {
+        dismissToast(id);
+      }, 4000);
+    },
+    [dismissToast],
+  );
 
   return (
-    <ToastContext.Provider value={{ toasts, addToast, removeToast }}>
+    <ToastContext.Provider value={{ toasts, showToast, dismissToast }}>
       {children}
     </ToastContext.Provider>
   );

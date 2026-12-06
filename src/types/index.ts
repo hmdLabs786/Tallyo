@@ -1,80 +1,181 @@
-export type UserRole = 'admin' | 'manager' | 'member' | 'viewer';
+export type UserRole = 'admin' | 'manager' | 'member';
+
+export interface DemoUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  avatarInitials: string;
+  department: 'Engineering' | 'Design' | 'Operations' | 'Marketing';
+  title: string;
+}
+
+export interface CustomerNote {
+  id: string;
+  content: string;
+  authorName: string;
+  createdAt: string;
+}
 
 export interface Customer {
   id: string;
   name: string;
-  company: string;
   email: string;
   phone: string;
-  status: 'active' | 'inactive' | 'lead';
-  totalRevenuePkr: number;
+  company: string;
+  industry: string;
+  city: string;
+  status: 'active' | 'archived';
+  notes: CustomerNote[];
   createdAt: string;
+  updatedAt: string;
 }
+
+export type ProjectStatus =
+  | 'Planning'
+  | 'In Progress'
+  | 'On Hold'
+  | 'Completed'
+  | 'Cancelled';
+
+export type ProjectPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
 
 export interface Project {
   id: string;
-  name: string;
   customerId: string;
-  status: 'planning' | 'active' | 'on_hold' | 'completed';
-  budgetPkr: number;
+  title: string;
+  description: string;
+  status: ProjectStatus;
+  priority: ProjectPriority;
+  budget: number; // PKR
+  progress: number; // 0-100
   startDate: string;
   dueDate: string;
-  leadId: string;
+  assignedMemberIds: string[];
+  createdAt: string;
+  updatedAt: string;
 }
+
+export type TaskStatus = 'Todo' | 'In Progress' | 'Review' | 'Done';
+export type TaskPriority = 'Low' | 'Medium' | 'High';
 
 export interface Task {
   id: string;
   projectId: string;
+  assigneeId: string;
   title: string;
-  description?: string;
-  status: 'todo' | 'in_progress' | 'review' | 'done';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  assigneeId?: string;
-  dueDate?: string;
+  description: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueDate: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface InvoiceLineItem {
+  id: string;
   description: string;
   quantity: number;
-  unitPricePkr: number;
+  unitPrice: number;
 }
+
+export type PaymentMethod =
+  | 'Bank Transfer'
+  | 'Raast / IBFT'
+  | 'Cheque'
+  | 'Cash';
+
+export interface InvoicePayment {
+  id: string;
+  date: string;
+  amount: number;
+  method: PaymentMethod;
+  reference: string;
+}
+
+export type InvoiceStatus = 'Paid' | 'Unpaid' | 'Overdue' | 'Partially Paid';
 
 export interface Invoice {
   id: string;
   invoiceNumber: string;
   customerId: string;
-  projectId?: string;
-  status: 'draft' | 'sent' | 'paid' | 'overdue';
+  projectId: string;
   issueDate: string;
   dueDate: string;
-  items: InvoiceLineItem[];
-  totalPkr: number;
+  lineItems: InvoiceLineItem[];
+  subtotal: number;
+  taxRate: number;
+  taxAmount: number;
+  discount: number;
+  total: number;
+  amountPaid: number;
+  status: InvoiceStatus;
+  payments: InvoicePayment[];
+  notes: string;
+  createdAt: string;
 }
+
+export type Department = 'Engineering' | 'Design' | 'Operations' | 'Marketing';
 
 export interface TeamMember {
   id: string;
   name: string;
   email: string;
   role: UserRole;
-  title: string;
-  avatarUrl?: string;
-  status: 'active' | 'invited';
+  jobTitle: string;
+  department: Department;
+  avatarInitials: string;
+  status: 'Active' | 'On Leave';
+  joinedAt: string;
 }
+
+export type ActivityEntityType =
+  | 'customer'
+  | 'project'
+  | 'task'
+  | 'invoice'
+  | 'team'
+  | 'settings';
 
 export interface ActivityLog {
   id: string;
-  actorId: string;
-  action: string;
-  entityType: 'customer' | 'project' | 'task' | 'invoice' | 'team' | 'settings';
+  entityType: ActivityEntityType;
   entityId: string;
+  action: string;
+  description: string;
+  actorName: string;
   timestamp: string;
-  details?: string;
 }
 
 export interface AppSettings {
-  organizationName: string;
-  currency: 'PKR';
-  taxRatePercent: number;
-  invoicePrefix: string;
-  demoMode: boolean;
+  businessName: string;
+  tagline: string;
+  businessEmail: string;
+  businessPhone: string;
+  businessAddress: string;
+  taxId: string;
+  currency: string;
+  dateFormat: 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
+  defaultTaxRate: number;
+  notifications: {
+    overdueInvoices: boolean;
+    taskDeadlines: boolean;
+    projectUpdates: boolean;
+  };
+  userProfile: {
+    name: string;
+    email: string;
+    title: string;
+  };
+  compactTables: boolean;
+}
+
+export interface TallyoDatabase {
+  customers: Customer[];
+  projects: Project[];
+  tasks: Task[];
+  invoices: Invoice[];
+  team: TeamMember[];
+  activities: ActivityLog[];
+  settings: AppSettings;
 }

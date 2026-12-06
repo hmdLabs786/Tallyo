@@ -1,3 +1,3 @@
 export { cn } from './cn';
-export { formatPkr, formatDate, generateInvoiceNumber } from './formatters';
+export { formatCurrency, formatDate, generateNextInvoiceNumber } from './formatters';
 export { exportToCsv } from './csvExporter';
