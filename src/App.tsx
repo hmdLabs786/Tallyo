@@ -3,6 +3,7 @@ import { AppShell } from './components/layout';
 import { Card } from './components/ui';
 import { AuthProvider, DataProvider, ToastProvider } from './context';
 import { LoginPage, ProtectedRoute, RoleGuard } from './features/auth';
+import { DashboardPage } from './features/dashboard';
 
 function ModulePlaceholder({
   title,
@@ -34,15 +35,7 @@ export default function App() {
                 }
               >
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                <Route
-                  path="/dashboard"
-                  element={
-                    <ModulePlaceholder
-                      title="Overview Dashboard"
-                      description="Executive KPIs, PKR revenue charts, and recent activity feed will be implemented here."
-                    />
-                  }
-                />
+                <Route path="/dashboard" element={<DashboardPage />} />
                 <Route
                   path="/customers"
                   element={
